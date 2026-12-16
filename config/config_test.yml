@@ -1,0 +1,52 @@
+COMMONINFO:
+  regional_object: gcm-test
+RULES_PROC_MSG_FOR_MISP:
+  directory: rules
+  file: mispmsgrule.yml
+SQLITE3:
+  path_file_db: /sqlite3/sqlite3.db
+IRP:
+  host: irp.cloud.gcm
+  port: 443
+  connection_timeout: 5
+MISP:
+  host: misp-center.cloud.gcm
+NATS:
+  host: nats.cloud.gcm
+  port: 4222
+  cache_ttl: 3600
+  subscriptions:
+    some: somesubscription
+  enriching_queries:
+    get_geoip_info: object.geoip-request
+    get_sensor_info: object.sensor-info-request
+KAFKA:
+  host: 192.168.9.73
+  port: 32704
+  cache_ttl: 3600
+  group_id: placeholder-misp-bizone.group-01
+  client_id: placeholder-misp-bizone.client
+  topics:
+    incidents: socd-soar-prod-issue-v1
+  sasl_mechanism: ANONYMOUS # PLAIN, SCRAM-SHA-256, SCRAM-SHA-512 или ANONYMOUS если аутентификации не требуется
+  ssl_username: siem2
+  ssl_ca_file: "/secrets/truststore.jks" # ca.crt или truststore.jks # ca.crt или truststore.jks (определяет набор корневых центров сертификации которые клиенты используют при проверке сертификатов сервера)
+  ssl_cert_file: "/secrets/ca.crt" # client.crt открытый сертификат клиента, параметр и только для тестов
+  ssl_key_file: # client.key закрытый ключ для сертификата клиента, параметр и только для тестов
+  # если ssl_ca_file, ssl_cert_file и ssl_key_file пустые то будут выполнятся поппытки соединения с сервером
+  # kafka без использования протокола TLS
+  ssl_server_name: kafka-cluster-kafka-bootstrap # имя сервера kafka указанное в сертификате клиента
+DATABASEWRITELOG:
+  host: localhost
+  port: 9211
+  user: placeholder-misp-bizone-log
+  namedb:
+  storage_name_db: db-placeholder-misp-bizone-log
+SERVICEMONITOR:
+  enable: true
+  host:
+  port: 6565
+  lables:
+    env: test
+    service: placeholder-misp-bizone
+    cluster: es-1

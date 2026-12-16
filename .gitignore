@@ -1,0 +1,6 @@
+app
+.env
+logs/
+secrets/
+test/kafka/*.log
+test/documentsgenerator/*.log
