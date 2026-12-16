@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/av-belyakov/placeholder_doc-basedb_bi.zone/internal/supportingfunctions"
+	"github.com/av-belyakov/placeholder_misp.bizone/internal/supportingfunctions"
 )
 
 // GetIncident запрос основной информации по инциденту

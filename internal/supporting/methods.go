@@ -1,9 +1,6 @@
 package supporting
 
-import "github.com/av-belyakov/placeholder_doc-basedb_bi.zone/interfaces"
-
-// *** для счётчика ***
-func (c *Counting) SendMessage(msg string, count int) {}
+import "github.com/av-belyakov/placeholder_misp.bizone/interfaces"
 
 // *** для сообщений ***
 func (m *Message) GetType() string {

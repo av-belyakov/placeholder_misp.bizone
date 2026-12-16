@@ -8,9 +8,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/av-belyakov/placeholder_misp/v2/interfaces"
-	"github.com/av-belyakov/placeholder_misp/v2/internal/sqlite3api"
-	"github.com/av-belyakov/placeholder_misp/v2/test/helpers"
+	"github.com/av-belyakov/placeholder_misp.bizone/interfaces"
+	"github.com/av-belyakov/placeholder_misp.bizone/internal/sqlite3api"
 )
 
 func TestSqlite3Api(t *testing.T) {

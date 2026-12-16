@@ -7,12 +7,11 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
+	"github.com/av-belyakov/enricher_geoip/constants"
 	"github.com/av-belyakov/simplelogger"
 
-	"github.com/av-belyakov/placeholder_misp/v2/constants"
-	"github.com/av-belyakov/placeholder_misp/v2/interfaces"
-	"github.com/av-belyakov/placeholder_misp/v2/internal/logginghandler"
-	"github.com/av-belyakov/placeholder_misp/v2/internal/sqlite3api"
+	"github.com/av-belyakov/placeholder_misp.bizone/interfaces"
+	"github.com/av-belyakov/placeholder_misp.bizone/internal/sqlite3api"
 )
 
 const (

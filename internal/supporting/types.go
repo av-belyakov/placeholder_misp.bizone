@@ -1,6 +1,6 @@
 package supporting
 
-import "github.com/av-belyakov/placeholder_doc-basedb_bi.zone/interfaces"
+import "github.com/av-belyakov/placeholder_misp.bizone/interfaces"
 
 //вспомогательные пользовательские типы которые можно использовать в тестах
 

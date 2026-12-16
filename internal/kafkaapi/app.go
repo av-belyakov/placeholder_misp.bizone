@@ -3,9 +3,10 @@ package kafkaapi
 import (
 	"errors"
 
-	"github.com/av-belyakov/placeholder_misp.bizone/interfaces"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promauto"
+
+	"github.com/av-belyakov/placeholder_misp.bizone/interfaces"
 )
 
 // New настраивает модуль взаимодействия с API Kafka

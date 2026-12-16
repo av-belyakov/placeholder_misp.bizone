@@ -10,8 +10,8 @@ import (
 
 	"github.com/av-belyakov/objectsmispformat"
 
-	"github.com/av-belyakov/placeholder_misp/v2/internal/responses"
-	"github.com/av-belyakov/placeholder_misp/v2/internal/supportingfunctions"
+	"github.com/av-belyakov/placeholder_misp.bizone/internal/responses"
+	"github.com/av-belyakov/placeholder_misp.bizone/internal/supportingfunctions"
 )
 
 func (m *ModuleMISP) processingEvent(ctx context.Context, userAuthKey string, data InputSettings) {

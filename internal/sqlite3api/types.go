@@ -3,7 +3,7 @@ package sqlite3api
 import (
 	"gorm.io/gorm"
 
-	"github.com/av-belyakov/placeholder_misp/v2/interfaces"
+	"github.com/av-belyakov/placeholder_misp.bizone/interfaces"
 )
 
 // ApiSqlite3Module модуль взаимодействия с БД

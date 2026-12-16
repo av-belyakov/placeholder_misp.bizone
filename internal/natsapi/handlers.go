@@ -9,8 +9,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/nats-io/nats.go"
 
-	"github.com/av-belyakov/placeholder_doc-basedb_bi.zone/constants"
-	"github.com/av-belyakov/placeholder_doc-basedb_bi.zone/internal/supportingfunctions"
+	"github.com/av-belyakov/placeholder_misp.bizone/constants"
+	"github.com/av-belyakov/placeholder_misp.bizone/internal/supportingfunctions"
 )
 
 // subscriptionHandler обработчик подписок

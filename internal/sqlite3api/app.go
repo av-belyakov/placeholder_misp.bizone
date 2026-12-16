@@ -10,8 +10,8 @@ import (
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
 
-	"github.com/av-belyakov/placeholder_misp/v2/interfaces"
-	"github.com/av-belyakov/placeholder_misp/v2/internal/supportingfunctions"
+	"github.com/av-belyakov/placeholder_misp.bizone/interfaces"
+	"github.com/av-belyakov/placeholder_misp.bizone/internal/supportingfunctions"
 )
 
 var indexes []struct {

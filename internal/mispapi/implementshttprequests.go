@@ -9,8 +9,8 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/av-belyakov/placeholder_misp/v2/constants"
-	"github.com/av-belyakov/placeholder_misp/v2/internal/supportingfunctions"
+	"github.com/av-belyakov/placeholder_misp.bizone/constants"
+	"github.com/av-belyakov/placeholder_misp.bizone/internal/supportingfunctions"
 )
 
 type ClientMISP struct {

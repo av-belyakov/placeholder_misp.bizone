@@ -11,7 +11,7 @@ import (
 	"github.com/joho/godotenv"
 	"github.com/stretchr/testify/assert"
 
-	"github.com/av-belyakov/placeholder_misp/v2/internal/mispapi"
+	"github.com/av-belyakov/placeholder_misp.bizone/internal/mispapi"
 )
 
 func TestGetEvent(t *testing.T) {

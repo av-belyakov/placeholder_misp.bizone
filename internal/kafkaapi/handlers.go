@@ -9,8 +9,8 @@ import (
 
 	//"github.com/confluentinc/confluent-kafka-go/v2/kafka"
 
-	"github.com/av-belyakov/placeholder_doc-basedb_bi.zone/constants"
-	"github.com/av-belyakov/placeholder_doc-basedb_bi.zone/internal/supportingfunctions"
+	"github.com/av-belyakov/placeholder_misp.bizone/constants"
+	"github.com/av-belyakov/placeholder_misp.bizone/internal/supportingfunctions"
 )
 
 // topicsHandler обработчик топиков (подписок)
