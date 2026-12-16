@@ -7,7 +7,6 @@ type DiContainer struct {
 	simpleLogger SimpleLogger
 
 	dbLogger            DbLogger
-	dbConnecter         DBConnecter
 	irpConnecter        IRPConnecter
 	natsConnecter       NatsConnecter
 	kafkaConnecter      KafkaConnecter

@@ -3,7 +3,7 @@ package datamodels
 import (
 	"fmt"
 
-	"placeholder_misp.bizone/internal/supportingfunctions"
+	"github.com/av-belyakov/placeholder_misp.bizone/internal/supportingfunctions"
 )
 
 // NewResponseMessage формирует новый тип ResponseMessageFromMispToTheHave с предустановленными значениями

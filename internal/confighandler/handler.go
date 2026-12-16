@@ -11,7 +11,8 @@ import (
 
 	"github.com/go-playground/validator/v10"
 	"github.com/spf13/viper"
-	"placeholder_misp.bizone/internal/supportingfunctions"
+
+	"github.com/av-belyakov/placeholder_misp.bizone/internal/supportingfunctions"
 )
 
 func New(rootDir string) (*Config, error) {

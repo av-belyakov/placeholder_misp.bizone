@@ -41,11 +41,21 @@ export GO_PHDOCBASEDBBZ_MAIN=test
 export GO_PHMBZ_REGIONALOBJECT=gcm
 ```
 
+#### Переменные окружения отвечающие за расположения и наименования файла правил
+
+**GO_PHMISP_RULES_DIR** - наименование директории;
+**GO_PHMISP_RULES_FILE** - имя файла.
+
 #### Переменные окружения отвечающие за настройку доступа к IRP (в данном случае к BI.ZONE SOAR)
 
 **GO_PHMBZ_IRPHOST** - ip или доменное имя;
 **GO_PHMBZ_IRPPORT** - сетевой порт;
 **GO_PHMBZ_IRPAPITOKEN** - токен для доступа к IRP.
+
+#### Переменные окружения отвечающие за подключение к MISP
+
+**GO_PHMBZ_HMISP** - ip или доменное имя;
+**GO_PHMISP_MAUTH** - токен авторизации.
 
 #### Переменные окружения отвечающие за подключение к NATS
 

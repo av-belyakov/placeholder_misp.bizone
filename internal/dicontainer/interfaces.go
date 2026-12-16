@@ -6,8 +6,10 @@ import (
 	"github.com/av-belyakov/simplelogger/v2"
 	"github.com/prometheus/client_golang/prometheus"
 
-	"placeholder_misp.bizone/interfaces"
-	"placeholder_misp.bizone/internal/confighandler"
+	"github.com/av-belyakov/placeholder_misp.bizone/interfaces"
+	"github.com/av-belyakov/placeholder_misp.bizone/internal/confighandler"
+	"github.com/av-belyakov/placeholder_misp.bizone/internal/kafkaapi"
+	"github.com/av-belyakov/placeholder_misp.bizone/internal/natsapi"
 )
 
 type Logger interface {

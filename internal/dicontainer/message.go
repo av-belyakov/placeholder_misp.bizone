@@ -8,15 +8,12 @@ import (
 	"github.com/av-belyakov/simplelogger/v2"
 	"github.com/prometheus/client_golang/prometheus"
 
-	"github.com/av-belyakov/placeholder_doc-basedb_bi.zone/internal/confighandler"
-	"github.com/av-belyakov/placeholder_doc-basedb_bi.zone/internal/databasestorageapi"
-	"github.com/av-belyakov/placeholder_doc-basedb_bi.zone/internal/elasticsearchapi"
-	"github.com/av-belyakov/placeholder_doc-basedb_bi.zone/internal/irpapi"
-	"github.com/av-belyakov/placeholder_doc-basedb_bi.zone/internal/kafkaapi"
-	"github.com/av-belyakov/placeholder_doc-basedb_bi.zone/internal/logginghandler"
-	"github.com/av-belyakov/placeholder_doc-basedb_bi.zone/internal/natsapi"
-	"github.com/av-belyakov/placeholder_doc-basedb_bi.zone/internal/prometheusapi"
-	"github.com/av-belyakov/placeholder_doc-basedb_bi.zone/internal/supportingfunctions"
+	"github.com/av-belyakov/placeholder_misp.bizone/internal/confighandler"
+	"github.com/av-belyakov/placeholder_misp.bizone/internal/irpapi"
+	"github.com/av-belyakov/placeholder_misp.bizone/internal/kafkaapi"
+	"github.com/av-belyakov/placeholder_misp.bizone/internal/natsapi"
+	"github.com/av-belyakov/placeholder_misp.bizone/internal/prometheusapi"
+	"github.com/av-belyakov/placeholder_misp.bizone/internal/supportingfunctions"
 )
 
 // Configer чтения конфигурационного файла

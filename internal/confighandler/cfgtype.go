@@ -2,11 +2,12 @@ package confighandler
 
 // Структуры описывают содержание конфигурационных файлов приложения
 // (config_test.yml, config_dev.yml, config_prod.yml имеют одинаковую структуру).
-// Имена типов имеют префикс CfgYaml, чтобы не конфликтовать с типами из types.go.
 
 // ConfigYaml корневая структура конфигурационного файла
 type ConfigYaml struct {
 	CommonInfo          CfgYamlCommonInfo          `yaml:"COMMONINFO"`
+	Logs                []CfgLogSet                `yaml:"LOGGING"`
+	Orgs                []CfgOrganization          `yaml:"ORGANIZATIONS"`
 	RulesProcMsgForMisp CfgYamlRulesProcMsgForMisp `yaml:"RULES_PROC_MSG_FOR_MISP"`
 	Sqlite3             CfgYamlSqlite3             `yaml:"SQLITE3"`
 	Irp                 CfgYamlIrp                 `yaml:"IRP"`
@@ -20,6 +21,20 @@ type ConfigYaml struct {
 // CfgYamlCommonInfo общие сведения (секция COMMONINFO)
 type CfgYamlCommonInfo struct {
 	RegionalObject string `validate:"required" yaml:"regional_object"`
+}
+
+type CfgLogSet struct {
+	MsgTypeName   string `validate:"oneof=error info warning" yaml:"msgTypeName"`
+	PathDirectory string `validate:"required" yaml:"pathDirectory"`
+	MaxFileSize   int    `validate:"min=1000" yaml:"maxFileSize"`
+	WritingStdout bool   `validate:"required" yaml:"writingStdout"`
+	WritingFile   bool   `validate:"required" yaml:"writingFile"`
+	WritingDB     bool   `validate:"required" yaml:"writingDB"`
+}
+
+type CfgOrganization struct {
+	OrgName    string `yaml:"orgName"`
+	SourceName string `yaml:"sourceName"`
 }
 
 // CfgYamlRulesProcMsgForMisp настройки правил обработки сообщений для MISP (секция RULES_PROC_MSG_FOR_MISP)
@@ -37,6 +52,7 @@ type CfgYamlSqlite3 struct {
 type CfgYamlIrp struct {
 	Host              string `validate:"required" yaml:"host"`
 	Port              int    `validate:"required,gt=0,lte=65535" yaml:"port"`
+	ApiToken          string `validate:"required" yaml:"api_token"`
 	ConnectionTimeout int    `validate:"gt=1,lte=900" yaml:"connection_timeout"`
 }
 
