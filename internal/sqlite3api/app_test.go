@@ -10,6 +10,7 @@ import (
 
 	"github.com/av-belyakov/placeholder_misp.bizone/interfaces"
 	"github.com/av-belyakov/placeholder_misp.bizone/internal/sqlite3api"
+	"github.com/av-belyakov/placeholder_misp.bizone/test/helpers"
 )
 
 func TestSqlite3Api(t *testing.T) {
