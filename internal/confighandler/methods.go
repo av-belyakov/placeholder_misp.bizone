@@ -42,6 +42,11 @@ func (c *Config) GetKafka() CfgKafka {
 	return c.Kafka
 }
 
+// GetLogs настройки логирования
+func (c *Config) GetLogs() []*CfgLogSet {
+	return c.Logs
+}
+
 // GetWriteLogDb настройки для БД обеспечивающей логирование данных
 func (c *Config) GetWriteLogDb() CfgWriteLogDb {
 	return c.WriteLogDb
@@ -391,6 +396,78 @@ func (k *CfgKafka) SetSSLServerName(v string) {
 // GetSSLServerName имя сервера kafka указанное в сертификате клиента
 func (k *CfgKafka) GetSSLServerName() string {
 	return k.SSLServerName
+}
+
+// GetNameMessageType наименование тпа логирования
+func (l *CfgLogSet) GetNameMessageType() string {
+	return l.MsgTypeName
+}
+
+// SetNameMessageType наименование типа логирования
+func (l *CfgLogSet) SetNameMessageType(v string) error {
+	if v == "" {
+		return errors.New("the value 'MsgTypeName' must not be empty")
+	}
+
+	return nil
+}
+
+// GetMaxLogFileSize максимальный размер файла для логирования
+func (l *CfgLogSet) GetMaxLogFileSize() int {
+	return l.MaxFileSize
+}
+
+// SetMaxLogFileSize максимальный размер файла для логирования
+func (l *CfgLogSet) SetMaxLogFileSize(v int) error {
+	if v < 1000 {
+		return errors.New("the value 'MaxFileSize' must not be less than 1000")
+	}
+
+	return nil
+}
+
+// GetPathDirectory путь к директории логирования
+func (l *CfgLogSet) GetPathDirectory() string {
+	return l.PathDirectory
+}
+
+// SetPathDirectory путь к директории логирования
+func (l *CfgLogSet) SetPathDirectory(v string) error {
+	if v == "" {
+		return errors.New("the value 'PathDirectory' must not be empty")
+	}
+
+	return nil
+}
+
+// GetWritingStdout запись логов на вывод stdout
+func (l *CfgLogSet) GetWritingStdout() bool {
+	return l.WritingStdout
+}
+
+// SetWritingStdout запись логов на вывод stdout
+func (l *CfgLogSet) SetWritingStdout(v bool) {
+	l.WritingStdout = v
+}
+
+// GetWritingFile запись логов в файл
+func (l *CfgLogSet) GetWritingFile() bool {
+	return l.WritingFile
+}
+
+// SetWritingFile запись логов в файл
+func (l *CfgLogSet) SetWritingFile(v bool) {
+	l.WritingFile = v
+}
+
+// GetWritingDB запись логов  в БД
+func (l *CfgLogSet) GetWritingDB() bool {
+	return l.WritingDB
+}
+
+// SetWritingDB запись логов  в БД
+func (l *CfgLogSet) SetWritingDB(v bool) {
+	l.WritingDB = v
 }
 
 // SetHost хост сервера БД для записи логов

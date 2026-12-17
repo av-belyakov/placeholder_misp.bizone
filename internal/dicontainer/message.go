@@ -11,6 +11,7 @@ import (
 	"github.com/av-belyakov/placeholder_misp.bizone/internal/confighandler"
 	"github.com/av-belyakov/placeholder_misp.bizone/internal/irpapi"
 	"github.com/av-belyakov/placeholder_misp.bizone/internal/kafkaapi"
+	"github.com/av-belyakov/placeholder_misp.bizone/internal/logginghandler"
 	"github.com/av-belyakov/placeholder_misp.bizone/internal/natsapi"
 	"github.com/av-belyakov/placeholder_misp.bizone/internal/prometheusapi"
 	"github.com/av-belyakov/placeholder_misp.bizone/internal/supportingfunctions"
@@ -38,8 +39,8 @@ func (d *DiContainer) Configer() Configer {
 // SimpleLogger простое логирование с помощью стороннего пакета
 func (d *DiContainer) SimpleLogger(ctx context.Context) SimpleLogger {
 	if d.simpleLogger == nil {
-		listLog := make([]simplelogger.OptionsManager, 0, len(d.Configer().GetListLogs()))
-		for _, v := range d.Configer().GetListLogs() {
+		listLog := make([]simplelogger.OptionsManager, 0, len(d.Configer().GetLogs()))
+		for _, v := range d.Configer().GetLogs() {
 			listLog = append(listLog, v)
 		}
 
@@ -94,32 +95,6 @@ func (d *DiContainer) DbLogger() DbLogger {
 	}
 
 	return d.dbLogger
-}
-
-// DbConnecter подключение к основной БД
-func (d *DiContainer) DbConnecter(ctx context.Context) DBConnecter {
-	if d.dbConnecter == nil {
-		api, err := databasestorageapi.New(
-			d.Logger(ctx),
-			databasestorageapi.WithHost(d.Configer().GetStorageDB().Host),
-			databasestorageapi.WithPort(d.Configer().GetStorageDB().Port),
-			databasestorageapi.WithNameDB(d.Configer().GetStorageDB().NameDB),
-			databasestorageapi.WithUser(d.Configer().GetStorageDB().User),
-			databasestorageapi.WithPasswd(d.Configer().GetStorageDB().Passwd),
-			databasestorageapi.WithStorage(d.Configer().GetStorageDB().Storage),
-			databasestorageapi.WithMaxGetDocumentSize(15))
-		if err != nil {
-			log.Fatal("initialization module 'db' ", err)
-		}
-
-		if err := api.Start(ctx, d.prometheusConnecter.GetRegisterer()); err != nil {
-			log.Fatal("start module 'db' ", err)
-		}
-
-		d.dbConnecter = api
-	}
-
-	return d.dbConnecter
 }
 
 // NatsConnecter подключение к NATS

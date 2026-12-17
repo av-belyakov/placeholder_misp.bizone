@@ -6,7 +6,7 @@ package confighandler
 // Config корневая структура конфигурационного файла
 type Config struct {
 	CommonInfo          CfgCommonInfo          `yaml:"COMMONINFO"`
-	Logs                []CfgLogSet            `yaml:"LOGGING"`
+	Logs                []*CfgLogSet           `yaml:"LOGGING"`
 	Orgs                []CfgOrganization      `yaml:"ORGANIZATIONS"`
 	RulesProcMsgForMisp CfgRulesProcMsgForMisp `yaml:"RULES_PROC_MSG_FOR_MISP"`
 	Irp                 CfgIrp                 `yaml:"IRP"`

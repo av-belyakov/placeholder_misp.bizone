@@ -8,9 +8,9 @@ import (
 	"github.com/stretchr/testify/assert"
 
 	"github.com/av-belyakov/enricher_geoip/constants"
-	"github.com/av-belyakov/simplelogger"
+	"github.com/av-belyakov/simplelogger/v2"
 
-	"github.com/av-belyakov/placeholder_misp.bizone/interfaces"
+	"github.com/av-belyakov/placeholder_misp.bizone/internal/logginghandler"
 	"github.com/av-belyakov/placeholder_misp.bizone/internal/sqlite3api"
 )
 
@@ -29,8 +29,7 @@ func TestMethods(t *testing.T) {
 		log.Fatalln(err)
 	}
 
-	chZabbix := make(chan interfaces.Messager)
-	logging := logginghandler.New(simpleLogger, chZabbix)
+	logging := logginghandler.New(simpleLogger)
 
 	go func(ctx context.Context, log *logginghandler.LoggingChan) {
 		for {
