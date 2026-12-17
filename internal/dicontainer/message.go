@@ -9,6 +9,7 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 
 	"github.com/av-belyakov/placeholder_misp.bizone/internal/confighandler"
+	"github.com/av-belyakov/placeholder_misp.bizone/internal/elasticsearchapi"
 	"github.com/av-belyakov/placeholder_misp.bizone/internal/irpapi"
 	"github.com/av-belyakov/placeholder_misp.bizone/internal/kafkaapi"
 	"github.com/av-belyakov/placeholder_misp.bizone/internal/logginghandler"
@@ -80,11 +81,11 @@ func (d *DiContainer) DbLogger() DbLogger {
 		}
 
 		conn, err := elasticsearchapi.New(elasticsearchapi.Settings{
-			Port:               d.Configer().GetLogDB().Port,
-			Host:               d.Configer().GetLogDB().Host,
-			User:               d.Configer().GetLogDB().User,
-			Passwd:             d.Configer().GetLogDB().Passwd,
-			IndexDB:            d.Configer().GetLogDB().StorageNameDB,
+			Port:               d.Configer().GetWriteLogDb().Port,
+			Host:               d.Configer().GetWriteLogDb().Host,
+			User:               d.Configer().GetWriteLogDb().User,
+			Passwd:             d.Configer().GetWriteLogDb().Password,
+			IndexDB:            d.Configer().GetWriteLogDb().StorageNameDb,
 			NameRegionalObject: nameRegionalObject,
 		})
 		if err != nil {
@@ -102,12 +103,12 @@ func (d *DiContainer) NatsConnecter(ctx context.Context) NatsConnecter {
 	if d.natsConnecter == nil {
 		api, err := natsapi.New(
 			d.Logger(ctx),
-			natsapi.WithHost(d.Configer().GetNATS().Host),
-			natsapi.WithPort(d.Configer().GetNATS().Port),
-			natsapi.WithCacheTTL(d.Configer().GetNATS().CacheTTL),
-			natsapi.WithRequests(d.Configer().GetNATS().EnrichingQueries),
-			natsapi.WithSubscriptions(d.Configer().GetNATS().Subscriptions),
-			natsapi.WithNameRegionalObject(d.Configer().GetCommon().RegionalObject),
+			natsapi.WithHost(d.Configer().GetNats().Host),
+			natsapi.WithPort(d.Configer().GetNats().Port),
+			natsapi.WithCacheTTL(d.Configer().GetNats().CacheTTL),
+			natsapi.WithRequests(d.Configer().GetNats().EnrichingQueries),
+			natsapi.WithSubscriptions(d.Configer().GetNats().Subscriptions),
+			natsapi.WithNameRegionalObject(d.Configer().GetCommonInfo().RegionalObject),
 		)
 		if err != nil {
 			log.Fatal("initialization module 'natsapi' ", err)
@@ -141,7 +142,7 @@ func (d *DiContainer) KafkaConnecter(ctx context.Context) KafkaConnecter {
 			kafkaapi.WithSSLKeyFile(d.Configer().GetKafka().SSLKeyFile),
 			kafkaapi.WithSSLServerName(d.Configer().GetKafka().SSLServerName),
 			kafkaapi.WithTopicsSubscription(d.Configer().GetKafka().Topics),
-			kafkaapi.WithNameRegionalObject(d.Configer().GetCommon().RegionalObject),
+			kafkaapi.WithNameRegionalObject(d.Configer().GetCommonInfo().RegionalObject),
 		)
 		if err != nil {
 			log.Fatal("initialization module 'kafkaapi' ", err)
@@ -162,10 +163,10 @@ func (d *DiContainer) IRPConnecter() IRPConnecter {
 	if d.irpConnecter == nil {
 		api, err := irpapi.New(
 			d.prometheusConnecter.GetRegisterer(),
-			irpapi.WithAPIKey(d.Configer().GetIRP().ApiToken),
-			irpapi.WithHost(d.Configer().GetIRP().Host),
-			irpapi.WithPort(d.Configer().GetIRP().Port),
-			irpapi.WithConnectionTimeout(d.Configer().GetIRP().ConnectionTimeout),
+			irpapi.WithAPIKey(d.Configer().GetIrp().ApiToken),
+			irpapi.WithHost(d.Configer().GetIrp().Host),
+			irpapi.WithPort(d.Configer().GetIrp().Port),
+			irpapi.WithConnectionTimeout(d.Configer().GetIrp().ConnectionTimeout),
 		)
 		if err != nil {
 			log.Fatal("initialization module 'irpapi' ", err)

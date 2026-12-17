@@ -82,8 +82,9 @@ type CfgKafka struct {
 	SSLCertFile   string            `yaml:"ssl_cert_file"`
 	SSLKeyFile    string            `yaml:"ssl_key_file"`
 	SSLServerName string            `yaml:"ssl_server_name"`
-	Port          int               `validate:"gt=0,lte=65535" yaml:"port"`
-	CacheTTL      int               `validate:"gt=1,lte=86400" yaml:"cache_ttl"`
+	SSLPassword   string
+	Port          int `validate:"gt=0,lte=65535" yaml:"port"`
+	CacheTTL      int `validate:"gt=1,lte=86400" yaml:"cache_ttl"`
 }
 
 // CfgWriteLogDb настройки БД для записи логов работы модуля (секция DATABASEWRITELOG)

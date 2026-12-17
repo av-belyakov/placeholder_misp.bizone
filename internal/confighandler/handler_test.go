@@ -107,12 +107,14 @@ func TestNewSuccess(t *testing.T) {
 
 	// переменные окружения для проверки переопределения значений из конфигурационных файлов
 	t.Setenv("GO_PHMBZ_REGIONALOBJECT", "regional-object-from-env")
-	t.Setenv("GO_PHMISP_RULES_DIR", "rules-from-env")
+	t.Setenv("GO_PHMBZ_RULES_DIR", "rules-dir-from-env")
+	t.Setenv("GO_PHMBZ_RULES_FILE", "rules-file-from-env")
 	t.Setenv("GO_PHMBZ_IRPPORT", "8443")
 	t.Setenv("GO_PHMBZ_NPORT", "4223")
 	t.Setenv("GO_PHMBZ_NSUBSCRIPTIONS", "sub1:topic1;sub2:topic2")
 	t.Setenv("GO_PHMBZ_NENRICHINGQUER", "q1:query1;q2:query2")
 	t.Setenv("GO_PHMBZ_KTOPICS", "incidents:test-topic")
+	t.Setenv("GO_PHMBZ_KSSLPASSWORD", "kafka-ssl-passwd")
 
 	cfg, err := confighandler.New(testRootDirName)
 	require.NoError(t, err)
@@ -120,6 +122,7 @@ func TestNewSuccess(t *testing.T) {
 
 	// данные из config.yml
 	require.Len(t, cfg.Logs, 1)
+	require.NotNil(t, cfg.Logs[0])
 	assert.Equal(t, "error", cfg.Logs[0].MsgTypeName)
 	assert.Equal(t, "logs", cfg.Logs[0].PathDirectory)
 	assert.Equal(t, 10000000, cfg.Logs[0].MaxFileSize)
@@ -129,7 +132,6 @@ func TestNewSuccess(t *testing.T) {
 	assert.Equal(t, "test-source", cfg.Orgs[0].SourceName)
 
 	// данные из config_test.yml
-	assert.Equal(t, "mispmsgrule.yml", cfg.RulesProcMsgForMisp.File)
 	assert.Equal(t, "/var/lib/phmbz/sqlite3.db", cfg.Sqlite3.PathFileDb)
 	assert.Equal(t, "irp.example.local", cfg.Irp.Host)
 	assert.Equal(t, 5, cfg.Irp.ConnectionTimeout)
@@ -147,13 +149,15 @@ func TestNewSuccess(t *testing.T) {
 
 	// значения, полученные из переменных окружения
 	assert.Equal(t, "regional-object-from-env", cfg.CommonInfo.RegionalObject)
-	assert.Equal(t, "rules-from-env", cfg.RulesProcMsgForMisp.Directory)
+	assert.Equal(t, "rules-dir-from-env", cfg.RulesProcMsgForMisp.Directory)
+	assert.Equal(t, "rules-file-from-env", cfg.RulesProcMsgForMisp.File)
 	assert.Equal(t, 8443, cfg.Irp.Port)
 	assert.Equal(t, "api-token-123", cfg.Irp.ApiToken)
 	assert.Equal(t, 4223, cfg.Nats.Port)
 	assert.Equal(t, map[string]string{"sub1": "topic1", "sub2": "topic2"}, cfg.Nats.Subscriptions)
 	assert.Equal(t, map[string]string{"q1": "query1", "q2": "query2"}, cfg.Nats.EnrichingQueries)
 	assert.Equal(t, map[string]string{"incidents": "test-topic"}, cfg.Kafka.Topics)
+	assert.Equal(t, "kafka-ssl-passwd", cfg.Kafka.SSLPassword)
 	assert.Equal(t, "secret-pass", cfg.WriteLogDb.Password)
 }
 

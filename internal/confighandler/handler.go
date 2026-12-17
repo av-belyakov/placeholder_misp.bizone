@@ -30,12 +30,12 @@ func New(rootDir string) (*Config, error) {
 			"GO_PHMBZ_REGIONALOBJECT": "",
 
 			// правила
-			"GO_PHMISP_RULES_DIR":  "",
-			"GO_PHMISP_RULES_FILE": "",
+			"GO_PHMBZ_RULES_DIR":  "",
+			"GO_PHMBZ_RULES_FILE": "",
 
 			// подключение к MISP
-			"GO_PHMBZ_HMISP":  "",
-			"GO_PHMISP_MAUTH": "",
+			"GO_PHMBZ_HMISP": "",
+			"GO_PHMBZ_MAUTH": "",
 
 			// подключение к IRP
 			"GO_PHMBZ_IRPHOST":     "",
@@ -60,6 +60,7 @@ func New(rootDir string) (*Config, error) {
 			"GO_PHMBZ_KSSLCAFILE":     "",
 			"GO_PHMBZ_KSSLCERTFILE":   "",
 			"GO_PHMBZ_KSSLKEYFILE":    "",
+			"GO_PHMBZ_KSSLPASSWORD":   "",
 			"GO_PHMBZ_KSSLSERVERNAME": "",
 
 			// доступ к БД, в которую будут записываться логи
@@ -301,11 +302,11 @@ func New(rootDir string) (*Config, error) {
 	}
 
 	// расположение правил
-	if envList["GO_PHMISP_RULES_DIR"] != "" {
-		cfg.RulesProcMsgForMisp.Directory = envList["GO_PHMISP_RULES_DIR"]
+	if envList["GO_PHMBZ_RULES_DIR"] != "" {
+		cfg.RulesProcMsgForMisp.Directory = envList["GO_PHMBZ_RULES_DIR"]
 	}
-	if envList["GO_PHMISP_RULES_FILE"] != "" {
-		cfg.RulesProcMsgForMisp.File = envList["GO_PHMISP_RULES_FILE"]
+	if envList["GO_PHMBZ_RULES_FILE"] != "" {
+		cfg.RulesProcMsgForMisp.File = envList["GO_PHMBZ_RULES_FILE"]
 	}
 
 	// подключение к IRP
@@ -418,6 +419,9 @@ func New(rootDir string) (*Config, error) {
 	}
 	if envList["GO_PHMBZ_KSSLKEYFILE"] != "" {
 		cfg.Kafka.SSLKeyFile = envList["GO_PHMBZ_KSSLKEYFILE"]
+	}
+	if envList["GO_PHMBZ_KSSLPASSWORD"] != "" {
+		cfg.Kafka.SSLPassword = envList["GO_PHMBZ_KSSLPASSWORD"]
 	}
 	if envList["GO_PHMBZ_KSSLSERVERNAME"] != "" {
 		cfg.Kafka.SSLServerName = envList["GO_PHMBZ_KSSLSERVERNAME"]
