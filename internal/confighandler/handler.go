@@ -15,57 +15,60 @@ import (
 	"github.com/av-belyakov/placeholder_misp.bizone/internal/supportingfunctions"
 )
 
+// New — конструктор конфигурации для структуры ConfigYaml (см. cfgtype.go),
+// заполняющий ConfigYaml из конфигурационных файлов
+// config_dev.yml / config_test.yml / config_prod.yml.
 func New(rootDir string) (*Config, error) {
 	cfg := &Config{}
 
 	var (
 		validate *validator.Validate
 		envList  map[string]string = map[string]string{
-			"GO_PHDOCBASEDBBZ_MAIN":           "",
-			"GO_PHDOCBASEDBBZ_REGIONALOBJECT": "",
+			"GO_PHMBZ_MAIN": "",
+
+			// региональный объект
+			"GO_PHMBZ_REGIONALOBJECT": "",
+
+			// правила
+			"GO_PHMISP_RULES_DIR":  "",
+			"GO_PHMISP_RULES_FILE": "",
+
+			// подключение к MISP
+			"GO_PHMBZ_HMISP":  "",
+			"GO_PHMISP_MAUTH": "",
 
 			// подключение к IRP
-			"GO_PHDOCBASEDBBZ_IRPHOST":     "",
-			"GO_PHDOCBASEDBBZ_IRPPORT":     "",
-			"GO_PHDOCBASEDBBZ_IRPAPITOKEN": "",
+			"GO_PHMBZ_IRPHOST":     "",
+			"GO_PHMBZ_IRPPORT":     "",
+			"GO_PHMBZ_IRPAPITOKEN": "",
 
 			// подключение к NATS
-			"GO_PHDOCBASEDBBZ_NHOST":          "",
-			"GO_PHDOCBASEDBBZ_NPORT":          "",
-			"GO_PHDOCBASEDBBZ_NCACHETTL":      "",
-			"GO_PHDOCBASEDBBZ_NSUBSCRIPTIONS": "",
-			"GO_PHDOCBASEDBBZ_NENRICHINGQUER": "",
+			"GO_PHMBZ_NHOST":          "",
+			"GO_PHMBZ_NPORT":          "",
+			"GO_PHMBZ_NCACHETTL":      "",
+			"GO_PHMBZ_NSUBSCRIPTIONS": "",
+			"GO_PHMBZ_NENRICHINGQUER": "",
 
 			// подключение к Kafka
-			"GO_PHDOCBASEDBBZ_KHOST":          "",
-			"GO_PHDOCBASEDBBZ_KPORT":          "",
-			"GO_PHDOCBASEDBBZ_KGROUPID":       "",
-			"GO_PHDOCBASEDBBZ_KTOPICS":        "",
-			"GO_PHDOCBASEDBBZ_KCACHETTL":      "",
-			"GO_PHDOCBASEDBBZ_KAUTHTYPE":      "",
-			"GO_PHDOCBASEDBBZ_KSASLMECHANISM": "",
-			"GO_PHDOCBASEDBBZ_KSSLUSERNAME":   "",
-			"GO_PHDOCBASEDBBZ_KSSLPASSWORD":   "",
-			"GO_PHDOCBASEDBBZ_KSSLCAFILE":     "",
-			"GO_PHDOCBASEDBBZ_KSSLCERTFILE":   "",
-			"GO_PHDOCBASEDBBZ_KSSLKEYFILE":    "",
-			"GO_PHDOCBASEDBBZ_KSSLSERVERNAME": "",
+			"GO_PHMBZ_KHOST":          "",
+			"GO_PHMBZ_KPORT":          "",
+			"GO_PHMBZ_KGROUPID":       "",
+			"GO_PHMBZ_KTOPICS":        "",
+			"GO_PHMBZ_KCACHETTL":      "",
+			"GO_PHMBZ_KSASLMECHANISM": "",
+			"GO_PHMBZ_KSSLUSERNAME":   "",
+			"GO_PHMBZ_KSSLCAFILE":     "",
+			"GO_PHMBZ_KSSLCERTFILE":   "",
+			"GO_PHMBZ_KSSLKEYFILE":    "",
+			"GO_PHMBZ_KSSLSERVERNAME": "",
 
-			// настройки доступа к БД в которую будут записыватся полученные объекты
-			"GO_PHDOCBASEDBBZ_DBSTORAGEHOST":   "",
-			"GO_PHDOCBASEDBBZ_DBSTORAGEPORT":   "",
-			"GO_PHDOCBASEDBBZ_DBSTORAGENAME":   "",
-			"GO_PHDOCBASEDBBZ_DBSTORAGEUSER":   "",
-			"GO_PHDOCBASEDBBZ_DBSTORAGEPASSWD": "",
-			"GO_PHDOCBASEDBBZ_DBSTORAGETABLES": "",
-
-			// настройки доступа к БД в которую будут записыватся логи
-			"GO_PHDOCBASEDBBZ_DBWLOGHOST":        "",
-			"GO_PHDOCBASEDBBZ_DBWLOGPORT":        "",
-			"GO_PHDOCBASEDBBZ_DBWLOGNAME":        "",
-			"GO_PHDOCBASEDBBZ_DBWLOGUSER":        "",
-			"GO_PHDOCBASEDBBZ_DBWLOGPASSWD":      "",
-			"GO_PHDOCBASEDBBZ_DBWLOGSTORAGENAME": "",
+			// доступ к БД, в которую будут записываться логи
+			"GO_PHMBZ_DBWLOGHOST":        "",
+			"GO_PHMBZ_DBWLOGPORT":        "",
+			"GO_PHMBZ_DBWLOGNAME":        "",
+			"GO_PHMBZ_DBWLOGUSER":        "",
+			"GO_PHMBZ_DBWLOGPASSWD":      "",
+			"GO_PHMBZ_DBWLOGSTORAGENAME": "",
 		}
 	)
 
@@ -86,13 +89,19 @@ func New(rootDir string) (*Config, error) {
 			return err
 		}
 
-		ls := Logs{}
 		if ok := viper.IsSet("LOGGING"); ok {
-			if err := viper.GetViper().Unmarshal(&ls); err != nil {
+			// UnmarshalKey, а не Unmarshal: Unmarshal передаёт в mapstructure всю
+			// карту настроек, которая при WeaklyTypedInput поднимается в срез
+			// одним пустым элементом, а не данные секции LOGGING
+			if err := viper.GetViper().UnmarshalKey("LOGGING", &cfg.Logs); err != nil {
 				return err
 			}
+		}
 
-			cfg.Common.Logs = ls.Logging
+		if ok := viper.IsSet("ORGANIZATIONS"); ok {
+			if err := viper.GetViper().UnmarshalKey("ORGANIZATIONS", &cfg.Orgs); err != nil {
+				return err
+			}
 		}
 
 		return nil
@@ -105,40 +114,58 @@ func New(rootDir string) (*Config, error) {
 			return err
 		}
 
-		// настройка наименования регионального объекта
+		// общие сведения
 		if viper.IsSet("COMMONINFO.regional_object") {
-			cfg.Common.RegionalObject = viper.GetString("COMMONINFO.regional_object")
+			cfg.CommonInfo.RegionalObject = viper.GetString("COMMONINFO.regional_object")
 		}
 
-		// настройки для модуля подключения к IRP
+		// правила обработки сообщений для MISP
+		if viper.IsSet("RULES_PROC_MSG_FOR_MISP.directory") {
+			cfg.RulesProcMsgForMisp.Directory = viper.GetString("RULES_PROC_MSG_FOR_MISP.directory")
+		}
+		if viper.IsSet("RULES_PROC_MSG_FOR_MISP.file") {
+			cfg.RulesProcMsgForMisp.File = viper.GetString("RULES_PROC_MSG_FOR_MISP.file")
+		}
+
+		// файловая БД SQLite3
+		if viper.IsSet("SQLITE3.path_file_db") {
+			cfg.Sqlite3.PathFileDb = viper.GetString("SQLITE3.path_file_db")
+		}
+
+		// подключение к IRP
 		if viper.IsSet("IRP.host") {
-			cfg.IRP.Host = viper.GetString("IRP.host")
+			cfg.Irp.Host = viper.GetString("IRP.host")
 		}
 		if viper.IsSet("IRP.port") {
-			cfg.IRP.Port = viper.GetInt("IRP.port")
+			cfg.Irp.Port = viper.GetInt("IRP.port")
 		}
 		if viper.IsSet("IRP.connection_timeout") {
-			cfg.IRP.ConnectionTimeout = viper.GetInt("IRP.connection_timeout")
+			cfg.Irp.ConnectionTimeout = viper.GetInt("IRP.connection_timeout")
 		}
 
-		// настройки для модуля подключения к NATS
+		// подключение к MISP
+		if viper.IsSet("MISP.host") {
+			cfg.Misp.Host = viper.GetString("MISP.host")
+		}
+
+		// подключение к NATS
 		if viper.IsSet("NATS.host") {
-			cfg.NATS.Host = viper.GetString("NATS.host")
+			cfg.Nats.Host = viper.GetString("NATS.host")
 		}
 		if viper.IsSet("NATS.port") {
-			cfg.NATS.Port = viper.GetInt("NATS.port")
+			cfg.Nats.Port = viper.GetInt("NATS.port")
 		}
 		if viper.IsSet("NATS.cache_ttl") {
-			cfg.NATS.CacheTTL = viper.GetInt("NATS.cache_ttl")
+			cfg.Nats.CacheTTL = viper.GetInt("NATS.cache_ttl")
 		}
 		if viper.IsSet("NATS.subscriptions") {
-			cfg.NATS.Subscriptions = viper.GetStringMapString("NATS.subscriptions")
+			cfg.Nats.Subscriptions = viper.GetStringMapString("NATS.subscriptions")
 		}
 		if viper.IsSet("NATS.enriching_queries") {
-			cfg.NATS.EnrichingQueries = viper.GetStringMapString("NATS.enriching_queries")
+			cfg.Nats.EnrichingQueries = viper.GetStringMapString("NATS.enriching_queries")
 		}
 
-		// настройки для модуля подключения к Kafka
+		// подключение к Kafka
 		if viper.IsSet("KAFKA.host") {
 			cfg.Kafka.Host = viper.GetString("KAFKA.host")
 		}
@@ -176,41 +203,24 @@ func New(rootDir string) (*Config, error) {
 			cfg.Kafka.SSLServerName = viper.GetString("KAFKA.ssl_server_name")
 		}
 
-		// настройки доступа к БД в которую будет записыватся основная информация
-		if viper.IsSet("DATABASESTORAGE.host") {
-			cfg.StorageDB.Host = viper.GetString("DATABASESTORAGE.host")
-		}
-		if viper.IsSet("DATABASESTORAGE.port") {
-			cfg.StorageDB.Port = viper.GetInt("DATABASESTORAGE.port")
-		}
-		if viper.IsSet("DATABASESTORAGE.user") {
-			cfg.StorageDB.User = viper.GetString("DATABASESTORAGE.user")
-		}
-		if viper.IsSet("DATABASESTORAGE.namedb") {
-			cfg.StorageDB.NameDB = viper.GetString("DATABASESTORAGE.namedb")
-		}
-		if viper.IsSet("DATABASESTORAGE.storage_name_db") {
-			cfg.StorageDB.Storage = viper.GetStringMapString("DATABASESTORAGE.storage_name_db")
-		}
-
-		// настройки доступа к БД в которую будут записыватся логи
+		// доступ к БД, в которую будут записываться логи
 		if viper.IsSet("DATABASEWRITELOG.host") {
-			cfg.LogDB.Host = viper.GetString("DATABASEWRITELOG.host")
+			cfg.WriteLogDb.Host = viper.GetString("DATABASEWRITELOG.host")
 		}
 		if viper.IsSet("DATABASEWRITELOG.port") {
-			cfg.LogDB.Port = viper.GetInt("DATABASEWRITELOG.port")
-		}
-		if viper.IsSet("DATABASEWRITELOG.user") {
-			cfg.LogDB.User = viper.GetString("DATABASEWRITELOG.user")
+			cfg.WriteLogDb.Port = viper.GetInt("DATABASEWRITELOG.port")
 		}
 		if viper.IsSet("DATABASEWRITELOG.namedb") {
-			cfg.LogDB.NameDB = viper.GetString("DATABASEWRITELOG.namedb")
+			cfg.WriteLogDb.NameDb = viper.GetString("DATABASEWRITELOG.namedb")
+		}
+		if viper.IsSet("DATABASEWRITELOG.user") {
+			cfg.WriteLogDb.User = viper.GetString("DATABASEWRITELOG.user")
 		}
 		if viper.IsSet("DATABASEWRITELOG.storage_name_db") {
-			cfg.LogDB.StorageNameDB = viper.GetString("DATABASEWRITELOG.storage_name_db")
+			cfg.WriteLogDb.StorageNameDb = viper.GetString("DATABASEWRITELOG.storage_name_db")
 		}
 
-		// настройки для сервис монитор сервера
+		// сервис монитор
 		if viper.IsSet("SERVICEMONITOR.enable") {
 			cfg.ServiceMonitor.Enable = viper.GetBool("SERVICEMONITOR.enable")
 		}
@@ -228,14 +238,6 @@ func New(rootDir string) (*Config, error) {
 		}
 		if viper.IsSet("SERVICEMONITOR.lables.cluster") {
 			cfg.ServiceMonitor.Lables.Cluster = viper.GetString("SERVICEMONITOR.lables.cluster")
-		}
-
-		// настройки временного хранилища
-		if viper.IsSet("TEMPORARYSTORAGE.storage_object_ttl") {
-			cfg.TemporaryStorage.StorageObjectTTL = viper.GetInt("TEMPORARYSTORAGE.storage_object_ttl")
-		}
-		if viper.IsSet("TEMPORARYSTORAGE.storage_delay_to_send_object") {
-			cfg.TemporaryStorage.StorageDelayToSendObject = viper.GetInt("TEMPORARYSTORAGE.storage_delay_to_send_object")
 		}
 
 		return nil
@@ -265,13 +267,13 @@ func New(rootDir string) (*Config, error) {
 		return cfg, err
 	}
 
-	// читаем общий конфигурационный файл
+	//читаем общий конфигурационный файл
 	if err := setCommonSettings(fileNameCommon); err != nil {
 		return cfg, err
 	}
 
 	var fn string
-	switch envList["GO_PHDOCBASEDBBZ_MAIN"] {
+	switch envList["GO_PHMBZ_MAIN"] {
 	case "development":
 		fn, err = getFileName("config_dev.yml", confPath, list)
 		if err != nil {
@@ -293,86 +295,103 @@ func New(rootDir string) (*Config, error) {
 		return cfg, err
 	}
 
-	// настройка наименования регионального объекта
-	if envList["GO_PHDOCBASEDBBZ_REGIONALOBJECT"] != "" {
-		cfg.Common.RegionalObject = envList["GO_PHDOCBASEDBBZ_REGIONALOBJECT"]
+	// общие сведения
+	if envList["GO_PHMBZ_REGIONALOBJECT"] != "" {
+		cfg.CommonInfo.RegionalObject = envList["GO_PHMBZ_REGIONALOBJECT"]
 	}
 
-	// настройки для модуля подключения к IRP
-	if envList["GO_PHDOCBASEDBBZ_IRPAPITOKEN"] != "" {
-		cfg.IRP.ApiToken = envList["GO_PHDOCBASEDBBZ_IRPAPITOKEN"]
+	// расположение правил
+	if envList["GO_PHMISP_RULES_DIR"] != "" {
+		cfg.RulesProcMsgForMisp.Directory = envList["GO_PHMISP_RULES_DIR"]
 	}
-	if envList["GO_PHDOCBASEDBBZ_IRPHOST"] != "" {
-		cfg.IRP.Host = envList["GO_PHDOCBASEDBBZ_IRPHOST"]
-	}
-	if envList["GO_PHDOCBASEDBBZ_IRPPORT"] != "" {
-		if p, err := strconv.Atoi(envList["GO_PHDOCBASEDBBZ_IRPPORT"]); err == nil {
-			cfg.IRP.Port = p
-		}
+	if envList["GO_PHMISP_RULES_FILE"] != "" {
+		cfg.RulesProcMsgForMisp.File = envList["GO_PHMISP_RULES_FILE"]
 	}
 
-	// настройки для модуля подключения к NATS
-	if envList["GO_PHDOCBASEDBBZ_NHOST"] != "" {
-		cfg.NATS.Host = envList["GO_PHDOCBASEDBBZ_NHOST"]
+	// подключение к IRP
+	if envList["GO_PHMBZ_IRPHOST"] != "" {
+		cfg.Irp.Host = envList["GO_PHMBZ_IRPHOST"]
 	}
-	if envList["GO_PHDOCBASEDBBZ_NPORT"] != "" {
-		if p, err := strconv.Atoi(envList["GO_PHDOCBASEDBBZ_NPORT"]); err == nil {
-			cfg.NATS.Port = p
+	if envList["GO_PHMBZ_IRPPORT"] != "" {
+		if p, err := strconv.Atoi(envList["GO_PHMBZ_IRPPORT"]); err == nil {
+			cfg.Irp.Port = p
 		}
 	}
-	if envList["GO_PHDOCBASEDBBZ_NCACHETTL"] != "" {
-		if ttl, err := strconv.Atoi(envList["GO_PHDOCBASEDBBZ_NCACHETTL"]); err == nil {
-			cfg.NATS.CacheTTL = ttl
+	if envList["GO_PHMBZ_IRPAPITOKEN"] != "" {
+		cfg.Irp.ApiToken = envList["GO_PHMBZ_IRPAPITOKEN"]
+	}
+
+	// подключение к NATS
+	if envList["GO_PHMBZ_NHOST"] != "" {
+		cfg.Nats.Host = envList["GO_PHMBZ_NHOST"]
+	}
+	if envList["GO_PHMBZ_NPORT"] != "" {
+		if p, err := strconv.Atoi(envList["GO_PHMBZ_NPORT"]); err == nil {
+			cfg.Nats.Port = p
 		}
 	}
-	if envList["GO_PHDOCBASEDBBZ_NSUBSCRIPTIONS"] != "" {
-		sublistener := envList["GO_PHDOCBASEDBBZ_NSUBSCRIPTIONS"]
+	if envList["GO_PHMBZ_NCACHETTL"] != "" {
+		if ttl, err := strconv.Atoi(envList["GO_PHMBZ_NCACHETTL"]); err == nil {
+			cfg.Nats.CacheTTL = ttl
+		}
+	}
+	if envList["GO_PHMBZ_NSUBSCRIPTIONS"] != "" {
+		sublistener := envList["GO_PHMBZ_NSUBSCRIPTIONS"]
+		if cfg.Nats.Subscriptions == nil {
+			cfg.Nats.Subscriptions = map[string]string{}
+		}
 		if !strings.Contains(sublistener, ";") {
 			if tmp := strings.Split(sublistener, ":"); len(tmp) == 2 {
-				cfg.NATS.Subscriptions[tmp[0]] = tmp[1]
+				cfg.Nats.Subscriptions[tmp[0]] = tmp[1]
 			}
 		} else {
 			for sl := range strings.SplitSeq(sublistener, ";") {
 				if tmp := strings.Split(sl, ":"); len(tmp) == 2 {
-					cfg.NATS.Subscriptions[tmp[0]] = tmp[1]
+					cfg.Nats.Subscriptions[tmp[0]] = tmp[1]
 				}
 			}
 		}
 	}
-	if envList["GO_PHDOCBASEDBBZ_NENRICHINGQUER"] != "" {
-		reqlistener := envList["GO_PHDOCBASEDBBZ_NENRICHINGQUER"]
+	if envList["GO_PHMBZ_NENRICHINGQUER"] != "" {
+		reqlistener := envList["GO_PHMBZ_NENRICHINGQUER"]
+		if cfg.Nats.EnrichingQueries == nil {
+			cfg.Nats.EnrichingQueries = map[string]string{}
+		}
 		if !strings.Contains(reqlistener, ";") {
 			if tmp := strings.Split(reqlistener, ":"); len(tmp) == 2 {
-				cfg.NATS.EnrichingQueries[tmp[0]] = tmp[1]
+				cfg.Nats.EnrichingQueries[tmp[0]] = tmp[1]
 			}
 		} else {
 			for sl := range strings.SplitSeq(reqlistener, ";") {
 				if tmp := strings.Split(sl, ":"); len(tmp) == 2 {
-					cfg.NATS.EnrichingQueries[tmp[0]] = tmp[1]
+					cfg.Nats.EnrichingQueries[tmp[0]] = tmp[1]
 				}
 			}
 		}
 	}
 
-	// настройки для модуля подключения к Kafka
-	if envList["GO_PHDOCBASEDBBZ_KHOST"] != "" {
-		cfg.Kafka.Host = envList["GO_PHDOCBASEDBBZ_KHOST"]
+	// подключение к Kafka
+	if envList["GO_PHMBZ_KHOST"] != "" {
+		cfg.Kafka.Host = envList["GO_PHMBZ_KHOST"]
 	}
-	if envList["GO_PHDOCBASEDBBZ_KPORT"] != "" {
-		if p, err := strconv.Atoi(envList["GO_PHDOCBASEDBBZ_KPORT"]); err == nil {
+	if envList["GO_PHMBZ_KPORT"] != "" {
+		if p, err := strconv.Atoi(envList["GO_PHMBZ_KPORT"]); err == nil {
 			cfg.Kafka.Port = p
 		}
 	}
-	if envList["GO_PHDOCBASEDBBZ_KCACHETTL"] != "" {
-		if ttl, err := strconv.Atoi(envList["GO_PHDOCBASEDBBZ_KCACHETTL"]); err == nil {
+	if envList["GO_PHMBZ_KCACHETTL"] != "" {
+		if ttl, err := strconv.Atoi(envList["GO_PHMBZ_KCACHETTL"]); err == nil {
 			cfg.Kafka.CacheTTL = ttl
 		}
 	}
-	if envList["GO_PHDOCBASEDBBZ_KGROUPID"] != "" {
-		cfg.Kafka.GroupId = envList["GO_PHDOCBASEDBBZ_KGROUPID"]
+	if envList["GO_PHMBZ_KGROUPID"] != "" {
+		cfg.Kafka.GroupId = envList["GO_PHMBZ_KGROUPID"]
 	}
-	if envList["GO_PHDOCBASEDBBZ_KTOPICS"] != "" {
-		sublistener := envList["GO_PHDOCBASEDBBZ_KTOPICS"]
+	if envList["GO_PHMBZ_KTOPICS"] != "" {
+		sublistener := envList["GO_PHMBZ_KTOPICS"]
+		if cfg.Kafka.Topics == nil {
+			cfg.Kafka.Topics = map[string]string{}
+		}
 		if !strings.Contains(sublistener, ";") {
 			if tmp := strings.Split(sublistener, ":"); len(tmp) == 2 {
 				cfg.Kafka.Topics[tmp[0]] = tmp[1]
@@ -385,87 +404,48 @@ func New(rootDir string) (*Config, error) {
 			}
 		}
 	}
-	if envList["GO_PHDOCBASEDBBZ_KSASLMECHANISM"] != "" {
-		cfg.Kafka.SASLMechanism = envList["GO_PHDOCBASEDBBZ_KSASLMECHANISM"]
+	if envList["GO_PHMBZ_KSASLMECHANISM"] != "" {
+		cfg.Kafka.SASLMechanism = envList["GO_PHMBZ_KSASLMECHANISM"]
 	}
-	if envList["GO_PHDOCBASEDBBZ_KSSLUSERNAME"] != "" {
-		cfg.Kafka.SSLUsername = envList["GO_PHDOCBASEDBBZ_KSSLUSERNAME"]
+	if envList["GO_PHMBZ_KSSLUSERNAME"] != "" {
+		cfg.Kafka.SSLUsername = envList["GO_PHMBZ_KSSLUSERNAME"]
 	}
-	if envList["GO_PHDOCBASEDBBZ_KSSLPASSWORD"] != "" {
-		cfg.Kafka.SSLPassword = envList["GO_PHDOCBASEDBBZ_KSSLPASSWORD"]
+	if envList["GO_PHMBZ_KSSLCAFILE"] != "" {
+		cfg.Kafka.SSLCaFile = envList["GO_PHMBZ_KSSLCAFILE"]
 	}
-	if envList["GO_PHDOCBASEDBBZ_KSSLCAFILE"] != "" {
-		cfg.Kafka.SSLCaFile = envList["GO_PHDOCBASEDBBZ_KSSLCAFILE"]
+	if envList["GO_PHMBZ_KSSLCERTFILE"] != "" {
+		cfg.Kafka.SSLCertFile = envList["GO_PHMBZ_KSSLCERTFILE"]
 	}
-	if envList["GO_PHDOCBASEDBBZ_KSSLCERTFILE"] != "" {
-		cfg.Kafka.SSLCertFile = envList["GO_PHDOCBASEDBBZ_KSSLCERTFILE"]
+	if envList["GO_PHMBZ_KSSLKEYFILE"] != "" {
+		cfg.Kafka.SSLKeyFile = envList["GO_PHMBZ_KSSLKEYFILE"]
 	}
-	if envList["GO_PHDOCBASEDBBZ_KSSLKEYFILE"] != "" {
-		cfg.Kafka.SSLKeyFile = envList["GO_PHDOCBASEDBBZ_KSSLKEYFILE"]
-	}
-	if envList["GO_PHDOCBASEDBBZ_KSSLSERVERNAME"] != "" {
-		cfg.Kafka.SSLServerName = envList["GO_PHDOCBASEDBBZ_KSSLSERVERNAME"]
-	}
-	if envList["GO_PHDOCBASEDBBZ_KGROUPID"] != "" {
-		cfg.Kafka.GroupId = envList["GO_PHDOCBASEDBBZ_KGROUPID"]
+	if envList["GO_PHMBZ_KSSLSERVERNAME"] != "" {
+		cfg.Kafka.SSLServerName = envList["GO_PHMBZ_KSSLSERVERNAME"]
 	}
 
-	// настройки доступа к БД в которую будет добавлятся информация по alert и case
-	if envList["GO_PHDOCBASEDBBZ_DBSTORAGEHOST"] != "" {
-		cfg.StorageDB.Host = envList["GO_PHDOCBASEDBBZ_DBSTORAGEHOST"]
+	// доступ к БД, в которую будут записываться логи
+	if envList["GO_PHMBZ_DBWLOGHOST"] != "" {
+		cfg.WriteLogDb.Host = envList["GO_PHMBZ_DBWLOGHOST"]
 	}
-	if envList["GO_PHDOCBASEDBBZ_DBSTORAGEPORT"] != "" {
-		if p, err := strconv.Atoi(envList["GO_PHDOCBASEDBBZ_DBSTORAGEPORT"]); err == nil {
-			cfg.StorageDB.Port = p
+	if envList["GO_PHMBZ_DBWLOGPORT"] != "" {
+		if p, err := strconv.Atoi(envList["GO_PHMBZ_DBWLOGPORT"]); err == nil {
+			cfg.WriteLogDb.Port = p
 		}
 	}
-	if envList["GO_PHDOCBASEDBBZ_DBSTORAGENAME"] != "" {
-		cfg.StorageDB.NameDB = envList["GO_PHDOCBASEDBBZ_DBSTORAGENAME"]
+	if envList["GO_PHMBZ_DBWLOGNAME"] != "" {
+		cfg.WriteLogDb.NameDb = envList["GO_PHMBZ_DBWLOGNAME"]
 	}
-	if envList["GO_PHDOCBASEDBBZ_DBSTORAGEUSER"] != "" {
-		cfg.StorageDB.User = envList["GO_PHDOCBASEDBBZ_DBSTORAGEUSER"]
+	if envList["GO_PHMBZ_DBWLOGUSER"] != "" {
+		cfg.WriteLogDb.User = envList["GO_PHMBZ_DBWLOGUSER"]
 	}
-	if envList["GO_PHDOCBASEDBBZ_DBSTORAGEPASSWD"] != "" {
-		cfg.StorageDB.Passwd = envList["GO_PHDOCBASEDBBZ_DBSTORAGEPASSWD"]
+	if envList["GO_PHMBZ_DBWLOGPASSWD"] != "" {
+		cfg.WriteLogDb.Password = envList["GO_PHMBZ_DBWLOGPASSWD"]
 	}
-	if envList["GO_PHDOCBASEDBBZ_DBSTORAGETABLES"] != "" {
-		sublistener := envList["GO_PHDOCBASEDBBZ_DBSTORAGETABLES"]
-		if !strings.Contains(sublistener, ";") {
-			if tmp := strings.Split(sublistener, ":"); len(tmp) == 2 {
-				cfg.StorageDB.Storage[tmp[0]] = tmp[1]
-			}
-		} else {
-			for sl := range strings.SplitSeq(sublistener, ";") {
-				if tmp := strings.Split(sl, ":"); len(tmp) == 2 {
-					cfg.StorageDB.Storage[tmp[0]] = tmp[1]
-				}
-			}
-		}
+	if envList["GO_PHMBZ_DBWLOGSTORAGENAME"] != "" {
+		cfg.WriteLogDb.StorageNameDb = envList["GO_PHMBZ_DBWLOGSTORAGENAME"]
 	}
 
-	// настройки доступа к БД в которую будут записыватся логи
-	if envList["GO_PHDOCBASEDBBZ_DBWLOGHOST"] != "" {
-		cfg.LogDB.Host = envList["GO_PHDOCBASEDBBZ_DBWLOGHOST"]
-	}
-	if envList["GO_PHDOCBASEDBBZ_DBWLOGPORT"] != "" {
-		if p, err := strconv.Atoi(envList["GO_PHDOCBASEDBBZ_DBWLOGPORT"]); err == nil {
-			cfg.LogDB.Port = p
-		}
-	}
-	if envList["GO_PHDOCBASEDBBZ_DBWLOGNAME"] != "" {
-		cfg.LogDB.NameDB = envList["GO_PHDOCBASEDBBZ_DBWLOGNAME"]
-	}
-	if envList["GO_PHDOCBASEDBBZ_DBWLOGUSER"] != "" {
-		cfg.LogDB.User = envList["GO_PHDOCBASEDBBZ_DBWLOGUSER"]
-	}
-	if envList["GO_PHDOCBASEDBBZ_DBWLOGPASSWD"] != "" {
-		cfg.LogDB.Passwd = envList["GO_PHDOCBASEDBBZ_DBWLOGPASSWD"]
-	}
-	if envList["GO_PHDOCBASEDBBZ_DBWLOGSTORAGENAME"] != "" {
-		cfg.LogDB.StorageNameDB = envList["GO_PHDOCBASEDBBZ_DBWLOGSTORAGENAME"]
-	}
-
-	// выполняем проверку заполненой структуры
+	// выполняем проверку заполненной структуры
 	if err = validate.Struct(cfg); err != nil {
 		return cfg, err
 	}

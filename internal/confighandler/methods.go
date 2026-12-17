@@ -2,23 +2,39 @@ package confighandler
 
 import "errors"
 
+// Get возвращает копию конфигурационного файла
 func (c *Config) Get() Config {
 	return *c
 }
 
-// GetCommon общие настройки
-func (c *Config) GetCommon() Common {
-	return c.Common
+// GetCommonInfo общие сведения
+func (c *Config) GetCommonInfo() CfgCommonInfo {
+	return c.CommonInfo
 }
 
-// GetIRP настройки доступа к IRP
-func (c *Config) GetIRP() CfgIRP {
-	return c.IRP
+// GetRulesProcMsgForMisp настройки правил обработки сообщений для MISP
+func (c *Config) GetRulesProcMsgForMisp() CfgRulesProcMsgForMisp {
+	return c.RulesProcMsgForMisp
 }
 
-// GetNATS настройки брокера сообщений NATS
-func (c *Config) GetNATS() CfgNats {
-	return c.NATS
+// GetSqlite3 настройки файловой БД SQLite3
+func (c *Config) GetSqlite3() CfgSqlite3 {
+	return c.Sqlite3
+}
+
+// GetIrp настройки доступа к IRP
+func (c *Config) GetIrp() CfgIrp {
+	return c.Irp
+}
+
+// GetMisp настройки доступа к MISP
+func (c *Config) GetMisp() CfgMisp {
+	return c.Misp
+}
+
+// GetNats настройки брокера сообщений NATS
+func (c *Config) GetNats() CfgNats {
+	return c.Nats
 }
 
 // GetKafka настройки для брокера сообщений Kafka
@@ -26,159 +42,18 @@ func (c *Config) GetKafka() CfgKafka {
 	return c.Kafka
 }
 
-// GetStorageDB настройки для БД отвечающей за хранение данных
-func (c *Config) GetStorageDB() CfgStorageDB {
-	return c.StorageDB
-}
-
-// GetTemporaryStorage настройки для временного хранилища
-func (c *Config) GetTemporaryStorage() CfgTemporaryStorage {
-	return c.TemporaryStorage
-}
-
-// GetLogDB настройки для БД обеспечивающей логирование данных
-func (c *Config) GetLogDB() CfgWriteLogDB {
-	return c.LogDB
-}
-
-// GetListLogs список типов логирования (error, info и т.д.)
-func (c *Config) GetListLogs() []*LogSet {
-	return c.Common.Logs
-}
-
-// GetServiceMonitor настройки сервисного монитора
-func (cfg *Config) GetServiceMonitor() CfgServiceMonitor {
-	return cfg.ServiceMonitor
-}
-
-// SetNameMessageType наименование типа логирования
-func (l *LogSet) SetNameMessageType(v string) error {
-	if v == "" {
-		return errors.New("the value 'MsgTypeName' must not be empty")
-	}
-
-	return nil
-}
-
-// SetMaxLogFileSize максимальный размер файла для логирования
-func (l *LogSet) SetMaxLogFileSize(v int) error {
-	if v < 1000 {
-		return errors.New("the value 'MaxFileSize' must not be less than 1000")
-	}
-
-	return nil
-}
-
-// SetPathDirectory путь к директории логирования
-func (l *LogSet) SetPathDirectory(v string) error {
-	if v == "" {
-		return errors.New("the value 'PathDirectory' must not be empty")
-	}
-
-	return nil
-}
-
-// SetWritingStdout запись логов на вывод stdout
-func (l *LogSet) SetWritingStdout(v bool) {
-	l.WritingStdout = v
-}
-
-// SetWritingFile запись логов в файл
-func (l *LogSet) SetWritingFile(v bool) {
-	l.WritingFile = v
-}
-
-// SetWritingDB запись логов  в БД
-func (l *LogSet) SetWritingDB(v bool) {
-	l.WritingDB = v
-}
-
-// GetNameMessageType наименование тпа логирования
-func (l *LogSet) GetNameMessageType() string {
-	return l.MsgTypeName
-}
-
-// GetMaxLogFileSize максимальный размер файла для логирования
-func (l *LogSet) GetMaxLogFileSize() int {
-	return l.MaxFileSize
-}
-
-// GetPathDirectory путь к директории логирования
-func (l *LogSet) GetPathDirectory() string {
-	return l.PathDirectory
-}
-
-// GetWritingStdout запись логов на вывод stdout
-func (l *LogSet) GetWritingStdout() bool {
-	return l.WritingStdout
-}
-
-// GetWritingFile запись логов в файл
-func (l *LogSet) GetWritingFile() bool {
-	return l.WritingFile
-}
-
-// GetWritingDB запись логов  в БД
-func (l *LogSet) GetWritingDB() bool {
-	return l.WritingDB
-}
-
-// ===========================================================================
-// Методы для структур из файла cfgtype.go
-// ===========================================================================
-
-// Get возвращает копию конфигурационного файла
-func (c *ConfigYaml) Get() ConfigYaml {
-	return *c
-}
-
-// GetCommonInfo общие сведения
-func (c *ConfigYaml) GetCommonInfo() CfgYamlCommonInfo {
-	return c.CommonInfo
-}
-
-// GetRulesProcMsgForMisp настройки правил обработки сообщений для MISP
-func (c *ConfigYaml) GetRulesProcMsgForMisp() CfgYamlRulesProcMsgForMisp {
-	return c.RulesProcMsgForMisp
-}
-
-// GetSqlite3 настройки файловой БД SQLite3
-func (c *ConfigYaml) GetSqlite3() CfgYamlSqlite3 {
-	return c.Sqlite3
-}
-
-// GetIrp настройки доступа к IRP
-func (c *ConfigYaml) GetIrp() CfgYamlIrp {
-	return c.Irp
-}
-
-// GetMisp настройки доступа к MISP
-func (c *ConfigYaml) GetMisp() CfgYamlMisp {
-	return c.Misp
-}
-
-// GetNats настройки брокера сообщений NATS
-func (c *ConfigYaml) GetNats() CfgYamlNats {
-	return c.Nats
-}
-
-// GetKafka настройки для брокера сообщений Kafka
-func (c *ConfigYaml) GetKafka() CfgYamlKafka {
-	return c.Kafka
-}
-
 // GetWriteLogDb настройки для БД обеспечивающей логирование данных
-func (c *ConfigYaml) GetWriteLogDb() CfgYamlWriteLogDb {
+func (c *Config) GetWriteLogDb() CfgWriteLogDb {
 	return c.WriteLogDb
 }
 
 // GetServiceMonitor настройки сервисного монитора
-func (c *ConfigYaml) GetServiceMonitor() CfgYamlServiceMonitor {
+func (c *Config) GetServiceMonitor() CfgServiceMonitor {
 	return c.ServiceMonitor
 }
 
 // SetRegionalObject наименование регионального объекта
-func (c *CfgYamlCommonInfo) SetRegionalObject(v string) error {
+func (c *CfgCommonInfo) SetRegionalObject(v string) error {
 	if v == "" {
 		return errors.New("the value 'RegionalObject' must not be empty")
 	}
@@ -189,12 +64,12 @@ func (c *CfgYamlCommonInfo) SetRegionalObject(v string) error {
 }
 
 // GetRegionalObject наименование регионального объекта
-func (c *CfgYamlCommonInfo) GetRegionalObject() string {
+func (c *CfgCommonInfo) GetRegionalObject() string {
 	return c.RegionalObject
 }
 
 // SetDirectory путь к директории с правилами обработки сообщений
-func (r *CfgYamlRulesProcMsgForMisp) SetDirectory(v string) error {
+func (r *CfgRulesProcMsgForMisp) SetDirectory(v string) error {
 	if v == "" {
 		return errors.New("the value 'Directory' must not be empty")
 	}
@@ -205,12 +80,12 @@ func (r *CfgYamlRulesProcMsgForMisp) SetDirectory(v string) error {
 }
 
 // GetDirectory путь к директории с правилами обработки сообщений
-func (r *CfgYamlRulesProcMsgForMisp) GetDirectory() string {
+func (r *CfgRulesProcMsgForMisp) GetDirectory() string {
 	return r.Directory
 }
 
 // SetFile имя файла с правилами обработки сообщений
-func (r *CfgYamlRulesProcMsgForMisp) SetFile(v string) error {
+func (r *CfgRulesProcMsgForMisp) SetFile(v string) error {
 	if v == "" {
 		return errors.New("the value 'File' must not be empty")
 	}
@@ -221,12 +96,12 @@ func (r *CfgYamlRulesProcMsgForMisp) SetFile(v string) error {
 }
 
 // GetFile имя файла с правилами обработки сообщений
-func (r *CfgYamlRulesProcMsgForMisp) GetFile() string {
+func (r *CfgRulesProcMsgForMisp) GetFile() string {
 	return r.File
 }
 
 // SetPathFileDb путь к файлу БД SQLite3
-func (s *CfgYamlSqlite3) SetPathFileDb(v string) error {
+func (s *CfgSqlite3) SetPathFileDb(v string) error {
 	if v == "" {
 		return errors.New("the value 'PathFileDb' must not be empty")
 	}
@@ -237,12 +112,12 @@ func (s *CfgYamlSqlite3) SetPathFileDb(v string) error {
 }
 
 // GetPathFileDb путь к файлу БД SQLite3
-func (s *CfgYamlSqlite3) GetPathFileDb() string {
+func (s *CfgSqlite3) GetPathFileDb() string {
 	return s.PathFileDb
 }
 
 // SetHost хост сервера IRP
-func (i *CfgYamlIrp) SetHost(v string) error {
+func (i *CfgIrp) SetHost(v string) error {
 	if v == "" {
 		return errors.New("the value 'Host' must not be empty")
 	}
@@ -253,12 +128,12 @@ func (i *CfgYamlIrp) SetHost(v string) error {
 }
 
 // GetHost хост сервера IRP
-func (i *CfgYamlIrp) GetHost() string {
+func (i *CfgIrp) GetHost() string {
 	return i.Host
 }
 
 // SetPort порт сервера IRP
-func (i *CfgYamlIrp) SetPort(v int) error {
+func (i *CfgIrp) SetPort(v int) error {
 	if v <= 0 || v > 65535 {
 		return errors.New("the value 'Port' must be between 1 and 65535")
 	}
@@ -269,12 +144,12 @@ func (i *CfgYamlIrp) SetPort(v int) error {
 }
 
 // GetPort порт сервера IRP
-func (i *CfgYamlIrp) GetPort() int {
+func (i *CfgIrp) GetPort() int {
 	return i.Port
 }
 
 // SetConnectionTimeout таймаут подключения к IRP в секундах
-func (i *CfgYamlIrp) SetConnectionTimeout(v int) error {
+func (i *CfgIrp) SetConnectionTimeout(v int) error {
 	if v <= 1 || v > 900 {
 		return errors.New("the value 'ConnectionTimeout' must be between 2 and 900")
 	}
@@ -285,12 +160,12 @@ func (i *CfgYamlIrp) SetConnectionTimeout(v int) error {
 }
 
 // GetConnectionTimeout таймаут подключения к IRP в секундах
-func (i *CfgYamlIrp) GetConnectionTimeout() int {
+func (i *CfgIrp) GetConnectionTimeout() int {
 	return i.ConnectionTimeout
 }
 
 // SetHost хост сервера MISP
-func (m *CfgYamlMisp) SetHost(v string) error {
+func (m *CfgMisp) SetHost(v string) error {
 	if v == "" {
 		return errors.New("the value 'Host' must not be empty")
 	}
@@ -301,12 +176,12 @@ func (m *CfgYamlMisp) SetHost(v string) error {
 }
 
 // GetHost хост сервера MISP
-func (m *CfgYamlMisp) GetHost() string {
+func (m *CfgMisp) GetHost() string {
 	return m.Host
 }
 
 // SetHost хост сервера NATS
-func (n *CfgYamlNats) SetHost(v string) error {
+func (n *CfgNats) SetHost(v string) error {
 	if v == "" {
 		return errors.New("the value 'Host' must not be empty")
 	}
@@ -317,12 +192,12 @@ func (n *CfgYamlNats) SetHost(v string) error {
 }
 
 // GetHost хост сервера NATS
-func (n *CfgYamlNats) GetHost() string {
+func (n *CfgNats) GetHost() string {
 	return n.Host
 }
 
 // SetPort порт сервера NATS
-func (n *CfgYamlNats) SetPort(v int) error {
+func (n *CfgNats) SetPort(v int) error {
 	if v <= 0 || v > 65535 {
 		return errors.New("the value 'Port' must be between 1 and 65535")
 	}
@@ -333,12 +208,12 @@ func (n *CfgYamlNats) SetPort(v int) error {
 }
 
 // GetPort порт сервера NATS
-func (n *CfgYamlNats) GetPort() int {
+func (n *CfgNats) GetPort() int {
 	return n.Port
 }
 
 // SetCacheTTL время жизни кэша в секундах
-func (n *CfgYamlNats) SetCacheTTL(v int) error {
+func (n *CfgNats) SetCacheTTL(v int) error {
 	if v <= 1 || v > 86400 {
 		return errors.New("the value 'CacheTTL' must be between 2 and 86400")
 	}
@@ -349,32 +224,32 @@ func (n *CfgYamlNats) SetCacheTTL(v int) error {
 }
 
 // GetCacheTTL время жизни кэша в секундах
-func (n *CfgYamlNats) GetCacheTTL() int {
+func (n *CfgNats) GetCacheTTL() int {
 	return n.CacheTTL
 }
 
 // SetSubscriptions список подписок
-func (n *CfgYamlNats) SetSubscriptions(v map[string]string) {
+func (n *CfgNats) SetSubscriptions(v map[string]string) {
 	n.Subscriptions = v
 }
 
 // GetSubscriptions список подписок
-func (n *CfgYamlNats) GetSubscriptions() map[string]string {
+func (n *CfgNats) GetSubscriptions() map[string]string {
 	return n.Subscriptions
 }
 
 // SetEnrichingQueries список обогащающих запросов
-func (n *CfgYamlNats) SetEnrichingQueries(v map[string]string) {
+func (n *CfgNats) SetEnrichingQueries(v map[string]string) {
 	n.EnrichingQueries = v
 }
 
 // GetEnrichingQueries список обогащающих запросов
-func (n *CfgYamlNats) GetEnrichingQueries() map[string]string {
+func (n *CfgNats) GetEnrichingQueries() map[string]string {
 	return n.EnrichingQueries
 }
 
 // SetHost хост сервера Kafka
-func (k *CfgYamlKafka) SetHost(v string) error {
+func (k *CfgKafka) SetHost(v string) error {
 	if v == "" {
 		return errors.New("the value 'Host' must not be empty")
 	}
@@ -385,12 +260,12 @@ func (k *CfgYamlKafka) SetHost(v string) error {
 }
 
 // GetHost хост сервера Kafka
-func (k *CfgYamlKafka) GetHost() string {
+func (k *CfgKafka) GetHost() string {
 	return k.Host
 }
 
 // SetPort порт сервера Kafka
-func (k *CfgYamlKafka) SetPort(v int) error {
+func (k *CfgKafka) SetPort(v int) error {
 	if v <= 0 || v > 65535 {
 		return errors.New("the value 'Port' must be between 1 and 65535")
 	}
@@ -401,12 +276,12 @@ func (k *CfgYamlKafka) SetPort(v int) error {
 }
 
 // GetPort порт сервера Kafka
-func (k *CfgYamlKafka) GetPort() int {
+func (k *CfgKafka) GetPort() int {
 	return k.Port
 }
 
 // SetCacheTTL время жизни кэша в секундах
-func (k *CfgYamlKafka) SetCacheTTL(v int) error {
+func (k *CfgKafka) SetCacheTTL(v int) error {
 	if v <= 1 || v > 86400 {
 		return errors.New("the value 'CacheTTL' must be between 2 and 86400")
 	}
@@ -417,42 +292,42 @@ func (k *CfgYamlKafka) SetCacheTTL(v int) error {
 }
 
 // GetCacheTTL время жизни кэша в секундах
-func (k *CfgYamlKafka) GetCacheTTL() int {
+func (k *CfgKafka) GetCacheTTL() int {
 	return k.CacheTTL
 }
 
 // SetGroupId идентификатор группы потребителей
-func (k *CfgYamlKafka) SetGroupId(v string) {
+func (k *CfgKafka) SetGroupId(v string) {
 	k.GroupId = v
 }
 
 // GetGroupId идентификатор группы потребителей
-func (k *CfgYamlKafka) GetGroupId() string {
+func (k *CfgKafka) GetGroupId() string {
 	return k.GroupId
 }
 
 // SetClientId идентификатор клиента
-func (k *CfgYamlKafka) SetClientId(v string) {
+func (k *CfgKafka) SetClientId(v string) {
 	k.ClientId = v
 }
 
 // GetClientId идентификатор клиента
-func (k *CfgYamlKafka) GetClientId() string {
+func (k *CfgKafka) GetClientId() string {
 	return k.ClientId
 }
 
 // SetTopics список топиков
-func (k *CfgYamlKafka) SetTopics(v map[string]string) {
+func (k *CfgKafka) SetTopics(v map[string]string) {
 	k.Topics = v
 }
 
 // GetTopics список топиков
-func (k *CfgYamlKafka) GetTopics() map[string]string {
+func (k *CfgKafka) GetTopics() map[string]string {
 	return k.Topics
 }
 
 // SetSASLMechanism механизм аутентификации SASL
-func (k *CfgYamlKafka) SetSASLMechanism(v string) error {
+func (k *CfgKafka) SetSASLMechanism(v string) error {
 	switch v {
 	case "ANONYMOUS", "PLAIN", "SCRAM-SHA-256", "SCRAM-SHA-512":
 		k.SASLMechanism = v
@@ -464,72 +339,72 @@ func (k *CfgYamlKafka) SetSASLMechanism(v string) error {
 }
 
 // GetSASLMechanism механизм аутентификации SASL
-func (k *CfgYamlKafka) GetSASLMechanism() string {
+func (k *CfgKafka) GetSASLMechanism() string {
 	return k.SASLMechanism
 }
 
 // SetSSLUsername имя пользователя для SSL подключения
-func (k *CfgYamlKafka) SetSSLUsername(v string) {
+func (k *CfgKafka) SetSSLUsername(v string) {
 	k.SSLUsername = v
 }
 
 // GetSSLUsername имя пользователя для SSL подключения
-func (k *CfgYamlKafka) GetSSLUsername() string {
+func (k *CfgKafka) GetSSLUsername() string {
 	return k.SSLUsername
 }
 
 // SetSSLCaFile файл корневых сертификатов (ca.crt или truststore.jks)
-func (k *CfgYamlKafka) SetSSLCaFile(v string) {
+func (k *CfgKafka) SetSSLCaFile(v string) {
 	k.SSLCaFile = v
 }
 
 // GetSSLCaFile файл корневых сертификатов (ca.crt или truststore.jks)
-func (k *CfgYamlKafka) GetSSLCaFile() string {
+func (k *CfgKafka) GetSSLCaFile() string {
 	return k.SSLCaFile
 }
 
 // SetSSLCertFile открытый сертификат клиента (client.crt)
-func (k *CfgYamlKafka) SetSSLCertFile(v string) {
+func (k *CfgKafka) SetSSLCertFile(v string) {
 	k.SSLCertFile = v
 }
 
 // GetSSLCertFile открытый сертификат клиента (client.crt)
-func (k *CfgYamlKafka) GetSSLCertFile() string {
+func (k *CfgKafka) GetSSLCertFile() string {
 	return k.SSLCertFile
 }
 
 // SetSSLKeyFile закрытый ключ для сертификата клиента (client.key)
-func (k *CfgYamlKafka) SetSSLKeyFile(v string) {
+func (k *CfgKafka) SetSSLKeyFile(v string) {
 	k.SSLKeyFile = v
 }
 
 // GetSSLKeyFile закрытый ключ для сертификата клиента (client.key)
-func (k *CfgYamlKafka) GetSSLKeyFile() string {
+func (k *CfgKafka) GetSSLKeyFile() string {
 	return k.SSLKeyFile
 }
 
 // SetSSLServerName имя сервера kafka указанное в сертификате клиента
-func (k *CfgYamlKafka) SetSSLServerName(v string) {
+func (k *CfgKafka) SetSSLServerName(v string) {
 	k.SSLServerName = v
 }
 
 // GetSSLServerName имя сервера kafka указанное в сертификате клиента
-func (k *CfgYamlKafka) GetSSLServerName() string {
+func (k *CfgKafka) GetSSLServerName() string {
 	return k.SSLServerName
 }
 
 // SetHost хост сервера БД для записи логов
-func (w *CfgYamlWriteLogDb) SetHost(v string) {
+func (w *CfgWriteLogDb) SetHost(v string) {
 	w.Host = v
 }
 
 // GetHost хост сервера БД для записи логов
-func (w *CfgYamlWriteLogDb) GetHost() string {
+func (w *CfgWriteLogDb) GetHost() string {
 	return w.Host
 }
 
 // SetPort порт сервера БД для записи логов
-func (w *CfgYamlWriteLogDb) SetPort(v int) error {
+func (w *CfgWriteLogDb) SetPort(v int) error {
 	if v <= 0 || v > 65535 {
 		return errors.New("the value 'Port' must be between 1 and 65535")
 	}
@@ -540,62 +415,62 @@ func (w *CfgYamlWriteLogDb) SetPort(v int) error {
 }
 
 // GetPort порт сервера БД для записи логов
-func (w *CfgYamlWriteLogDb) GetPort() int {
+func (w *CfgWriteLogDb) GetPort() int {
 	return w.Port
 }
 
 // SetUser пользователь БД для записи логов
-func (w *CfgYamlWriteLogDb) SetUser(v string) {
+func (w *CfgWriteLogDb) SetUser(v string) {
 	w.User = v
 }
 
 // GetUser пользователь БД для записи логов
-func (w *CfgYamlWriteLogDb) GetUser() string {
+func (w *CfgWriteLogDb) GetUser() string {
 	return w.User
 }
 
 // SetNameDb имя БД для записи логов
-func (w *CfgYamlWriteLogDb) SetNameDb(v string) {
+func (w *CfgWriteLogDb) SetNameDb(v string) {
 	w.NameDb = v
 }
 
 // GetNameDb имя БД для записи логов
-func (w *CfgYamlWriteLogDb) GetNameDb() string {
+func (w *CfgWriteLogDb) GetNameDb() string {
 	return w.NameDb
 }
 
 // SetStorageNameDb наименование хранилища БД для записи логов
-func (w *CfgYamlWriteLogDb) SetStorageNameDb(v string) {
+func (w *CfgWriteLogDb) SetStorageNameDb(v string) {
 	w.StorageNameDb = v
 }
 
 // GetStorageNameDb наименование хранилища БД для записи логов
-func (w *CfgYamlWriteLogDb) GetStorageNameDb() string {
+func (w *CfgWriteLogDb) GetStorageNameDb() string {
 	return w.StorageNameDb
 }
 
 // SetEnable признак включения сервисного монитора
-func (sm *CfgYamlServiceMonitor) SetEnable(v bool) {
+func (sm *CfgServiceMonitor) SetEnable(v bool) {
 	sm.Enable = v
 }
 
 // GetEnable признак включения сервисного монитора
-func (sm *CfgYamlServiceMonitor) GetEnable() bool {
+func (sm *CfgServiceMonitor) GetEnable() bool {
 	return sm.Enable
 }
 
 // SetHost хост сервисного монитора
-func (sm *CfgYamlServiceMonitor) SetHost(v string) {
+func (sm *CfgServiceMonitor) SetHost(v string) {
 	sm.Host = v
 }
 
 // GetHost хост сервисного монитора
-func (sm *CfgYamlServiceMonitor) GetHost() string {
+func (sm *CfgServiceMonitor) GetHost() string {
 	return sm.Host
 }
 
 // SetPort порт сервисного монитора
-func (sm *CfgYamlServiceMonitor) SetPort(v int) error {
+func (sm *CfgServiceMonitor) SetPort(v int) error {
 	if v <= 0 || v > 65535 {
 		return errors.New("the value 'Port' must be between 1 and 65535")
 	}
@@ -606,46 +481,46 @@ func (sm *CfgYamlServiceMonitor) SetPort(v int) error {
 }
 
 // GetPort порт сервисного монитора
-func (sm *CfgYamlServiceMonitor) GetPort() int {
+func (sm *CfgServiceMonitor) GetPort() int {
 	return sm.Port
 }
 
 // SetLables метки сервисного монитора
-func (sm *CfgYamlServiceMonitor) SetLables(v CfgYamlServiceMonitorLables) {
+func (sm *CfgServiceMonitor) SetLables(v CfgServiceMonitorLables) {
 	sm.Lables = v
 }
 
 // GetLables метки сервисного монитора
-func (sm *CfgYamlServiceMonitor) GetLables() CfgYamlServiceMonitorLables {
+func (sm *CfgServiceMonitor) GetLables() CfgServiceMonitorLables {
 	return sm.Lables
 }
 
 // SetEnv наименование окружения
-func (l *CfgYamlServiceMonitorLables) SetEnv(v string) {
+func (l *CfgServiceMonitorLables) SetEnv(v string) {
 	l.Env = v
 }
 
 // GetEnv наименование окружения
-func (l *CfgYamlServiceMonitorLables) GetEnv() string {
+func (l *CfgServiceMonitorLables) GetEnv() string {
 	return l.Env
 }
 
 // SetService наименование сервиса
-func (l *CfgYamlServiceMonitorLables) SetService(v string) {
+func (l *CfgServiceMonitorLables) SetService(v string) {
 	l.Service = v
 }
 
 // GetService наименование сервиса
-func (l *CfgYamlServiceMonitorLables) GetService() string {
+func (l *CfgServiceMonitorLables) GetService() string {
 	return l.Service
 }
 
 // SetCluster наименование кластера
-func (l *CfgYamlServiceMonitorLables) SetCluster(v string) {
+func (l *CfgServiceMonitorLables) SetCluster(v string) {
 	l.Cluster = v
 }
 
 // GetCluster наименование кластера
-func (l *CfgYamlServiceMonitorLables) GetCluster() string {
+func (l *CfgServiceMonitorLables) GetCluster() string {
 	return l.Cluster
 }

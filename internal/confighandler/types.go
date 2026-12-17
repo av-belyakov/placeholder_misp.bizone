@@ -1,26 +1,29 @@
 package confighandler
 
+// Структуры описывают содержание конфигурационных файлов приложения
+// (config_test.yml, config_dev.yml, config_prod.yml имеют одинаковую структуру).
+
+// Config корневая структура конфигурационного файла
 type Config struct {
-	Common           Common
-	IRP              CfgIRP
-	NATS             CfgNats
-	Kafka            CfgKafka
-	LogDB            CfgWriteLogDB
-	StorageDB        CfgStorageDB
-	ServiceMonitor   CfgServiceMonitor
-	TemporaryStorage CfgTemporaryStorage
+	CommonInfo          CfgCommonInfo          `yaml:"COMMONINFO"`
+	Logs                []CfgLogSet            `yaml:"LOGGING"`
+	Orgs                []CfgOrganization      `yaml:"ORGANIZATIONS"`
+	RulesProcMsgForMisp CfgRulesProcMsgForMisp `yaml:"RULES_PROC_MSG_FOR_MISP"`
+	Irp                 CfgIrp                 `yaml:"IRP"`
+	Misp                CfgMisp                `yaml:"MISP"`
+	Nats                CfgNats                `yaml:"NATS"`
+	Kafka               CfgKafka               `yaml:"KAFKA"`
+	Sqlite3             CfgSqlite3             `yaml:"SQLITE3"`
+	WriteLogDb          CfgWriteLogDb          `yaml:"DATABASEWRITELOG"`
+	ServiceMonitor      CfgServiceMonitor      `yaml:"SERVICEMONITOR"`
 }
 
-type Common struct {
-	RegionalObject string
-	Logs           []*LogSet
+// CfgCommonInfo общие сведения (секция COMMONINFO)
+type CfgCommonInfo struct {
+	RegionalObject string `validate:"required" yaml:"regional_object"`
 }
 
-type Logs struct {
-	Logging []*LogSet
-}
-
-type LogSet struct {
+type CfgLogSet struct {
 	MsgTypeName   string `validate:"oneof=error info warning" yaml:"msgTypeName"`
 	PathDirectory string `validate:"required" yaml:"pathDirectory"`
 	MaxFileSize   int    `validate:"min=1000" yaml:"maxFileSize"`
@@ -29,81 +32,81 @@ type LogSet struct {
 	WritingDB     bool   `validate:"required" yaml:"writingDB"`
 }
 
-type EventType struct {
-	EventType  string    `validate:"required" yaml:"eventType"`
-	ZabbixKey  string    `validate:"required" yaml:"zabbixKey"`
-	Handshake  Handshake `yaml:"handshake"`
-	IsTransmit bool      `yaml:"isTransmit"`
+type CfgOrganization struct {
+	OrgName    string `yaml:"orgName"`
+	SourceName string `yaml:"sourceName"`
 }
 
-type Handshake struct {
-	Message      string `validate:"required" yaml:"message"`
-	TimeInterval int    `yaml:"timeInterval"`
+// CfgYamlRulesProcMsgForMisp настройки правил обработки сообщений для MISP (секция RULES_PROC_MSG_FOR_MISP)
+type CfgRulesProcMsgForMisp struct {
+	Directory string `validate:"required" yaml:"directory"`
+	File      string `validate:"required" yaml:"file"`
 }
 
-type CfgIRP struct {
-	ApiToken          string `validate:"required" yaml:"api_token"`
+// CfgSqlite3 настройки файловой БД SQLite3 (секция SQLITE3)
+type CfgSqlite3 struct {
+	PathFileDb string `validate:"required" yaml:"path_file_db"`
+}
+
+// CfgIrp настройки подключения к IRP (секция IRP)
+type CfgIrp struct {
+	ApiToken          string `validate:"required"`
 	Host              string `validate:"required" yaml:"host"`
 	Port              int    `validate:"required,gt=0,lte=65535" yaml:"port"`
 	ConnectionTimeout int    `validate:"gt=1,lte=900" yaml:"connection_timeout"`
 }
 
+// CfgMisp настройки подключения к MISP (секция MISP)
+type CfgMisp struct {
+	Host string `validate:"required" yaml:"host"`
+}
+
+// CfgNats настройки подключения к брокеру сообщений NATS (секция NATS)
 type CfgNats struct {
-	EnrichingQueries map[string]string `yaml:"enriching_queries"`
 	Subscriptions    map[string]string `yaml:"subscriptions"`
+	EnrichingQueries map[string]string `yaml:"enriching_queries"`
 	Host             string            `validate:"required" yaml:"host"`
 	Port             int               `validate:"gt=0,lte=65535" yaml:"port"`
 	CacheTTL         int               `validate:"gt=1,lte=86400" yaml:"cache_ttl"`
 }
 
+// CfgKafka настройки подключения к брокеру сообщений Kafka (секция KAFKA)
 type CfgKafka struct {
+	Topics        map[string]string `yaml:"topics"`
+	Host          string            `validate:"required" yaml:"host"`
 	GroupId       string            `yaml:"group_id"`
 	ClientId      string            `yaml:"client_id"`
-	Topics        map[string]string `yaml:"topics"`
-	SASLMechanism string            `validate:"oneof=ANONYMOUS PLAIN SCRAM-SHA-256 SCRAM-SHA-512"`
+	SASLMechanism string            `validate:"oneof=ANONYMOUS PLAIN SCRAM-SHA-256 SCRAM-SHA-512" yaml:"sasl_mechanism"`
 	SSLUsername   string            `yaml:"ssl_username"`
-	SSLPassword   string            `yaml:"ssl_password"`
 	SSLCaFile     string            `yaml:"ssl_ca_file"`
 	SSLCertFile   string            `yaml:"ssl_cert_file"`
 	SSLKeyFile    string            `yaml:"ssl_key_file"`
 	SSLServerName string            `yaml:"ssl_server_name"`
-	Host          string            `validate:"required" yaml:"host"`
 	Port          int               `validate:"gt=0,lte=65535" yaml:"port"`
 	CacheTTL      int               `validate:"gt=1,lte=86400" yaml:"cache_ttl"`
 }
 
-type CfgStorageDB struct {
-	Storage map[string]string `yaml:"storage_name_db"`
-	Host    string            `yaml:"host"`
-	User    string            `yaml:"user"`
-	Passwd  string            `yaml:"passwd"`
-	NameDB  string            `yaml:"namedb"`
-	Port    int               `validate:"gt=0,lte=65535" yaml:"port"`
-}
-
-type CfgWriteLogDB struct {
-	Host          string `yaml:"host"`
+// CfgWriteLogDb настройки БД для записи логов работы модуля (секция DATABASEWRITELOG)
+type CfgWriteLogDb struct {
 	User          string `yaml:"user"`
-	Passwd        string `yaml:"passwd"`
-	NameDB        string `yaml:"namedb"`
-	StorageNameDB string `yaml:"storage_name_db"`
+	NameDb        string `yaml:"namedb"`
+	Password      string `validate:"required"`
+	StorageNameDb string `yaml:"storage_name_db"`
+	Host          string `yaml:"host"`
 	Port          int    `validate:"gt=0,lte=65535" yaml:"port"`
 }
 
+// CfgServiceMonitor настройки сервисного монитора (секция SERVICEMONITOR)
 type CfgServiceMonitor struct {
+	Lables CfgServiceMonitorLables `yaml:"lables"`
 	Host   string                  `yaml:"host"`
 	Port   int                     `validate:"gt=0,lte=65535" yaml:"port"`
-	Enable bool                    `yaml:"enabled"`
-	Lables CfgServiceMonitorLables `yaml:"lables"`
+	Enable bool                    `yaml:"enable"`
 }
 
+// CfgServiceMonitorLables метки сервисного монитора
 type CfgServiceMonitorLables struct {
 	Env     string `yaml:"env"`
 	Service string `yaml:"service"`
 	Cluster string `yaml:"cluster"`
-}
-
-type CfgTemporaryStorage struct {
-	StorageObjectTTL         int `validate:"gte=10,lte=43200" yaml:"storage_object_ttl"`
-	StorageDelayToSendObject int `validate:"gte=1,lte=600" yaml:"storage_delay_to_send_object"`
 }

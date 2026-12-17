@@ -27,15 +27,6 @@ type SimpleLogger interface {
 
 type Configer interface {
 	Get() confighandler.Config
-	GetCommon() confighandler.Common
-	GetIRP() confighandler.CfgIRP
-	GetNATS() confighandler.CfgNats
-	GetKafka() confighandler.CfgKafka
-	GetListLogs() []*confighandler.LogSet
-	GetStorageDB() confighandler.CfgStorageDB
-	GetLogDB() confighandler.CfgWriteLogDB
-	GetServiceMonitor() confighandler.CfgServiceMonitor
-	GetTemporaryStorage() confighandler.CfgTemporaryStorage
 }
 
 type NatsConnecter interface {
