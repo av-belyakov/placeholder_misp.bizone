@@ -231,7 +231,7 @@ func (ad *AuthorizationDataMISP) DeleteUser(ctx context.Context, userId string) 
 
 // GetListAllOrganisation получает список всех организаций добавленых в MISP
 // коррелирует с данными из конфигурационного файла и сохраняет в хранилище
-func (ad *AuthorizationDataMISP) GetListAllOrganisation(ctx context.Context, confOrg []confighandler.Organization) error {
+func (ad *AuthorizationDataMISP) GetListAllOrganisation(ctx context.Context, confOrg []confighandler.CfgOrganization) error {
 	_, resByte, err := ad.Get(ctx, "/organisations", nil)
 	if err != nil {
 		return err

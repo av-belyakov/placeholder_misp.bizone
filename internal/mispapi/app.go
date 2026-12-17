@@ -43,11 +43,7 @@ func NewClientMISP(host, authKey string, verify bool) (*ClientMISP, error) {
 }
 
 // NewModuleMISP модуль взаимодействия с API MISP
-func NewModuleMISP(
-	host string,
-	authKey string,
-	org []confighandler.Organization,
-	logger interfaces.Logger) (*ModuleMISP, error) {
+func NewModuleMISP(host string, authKey string, org []confighandler.CfgOrganization, logger interfaces.Logger) (*ModuleMISP, error) {
 
 	l := NewLogWrite(logger)
 	cache, err := cachingstoragewithqueue.NewCacheStorage(

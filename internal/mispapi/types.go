@@ -13,7 +13,7 @@ import (
 // ModuleMISP инициализированный модуль
 type ModuleMISP struct {
 	cache        *cachingstoragewithqueue.CacheStorageWithQueue[*objectsmispformat.ListFormatsMISP]
-	organistions []confighandler.Organization
+	organistions []confighandler.CfgOrganization
 	host         string
 	authKey      string
 	logger       interfaces.Logger
