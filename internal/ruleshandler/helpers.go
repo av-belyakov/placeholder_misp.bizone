@@ -3,6 +3,7 @@ package ruleshandler
 import (
 	"errors"
 	"fmt"
+	"strings"
 )
 
 // CheckListRule проверяет наличие правил Pass или Passany которые являются обязательными,
@@ -10,12 +11,12 @@ import (
 func CheckListRule(listRule *ListRule, warnings []string) (msgWarning string, err error) {
 	// поиск логических ошибок в файле с YAML правилами
 	if len(warnings) > 0 {
-		var warningStr string
+		var warningStr strings.Builder
 		for _, v := range warnings {
-			warningStr += fmt.Sprintln(v)
+			warningStr.WriteString(v)
 		}
 
-		msgWarning = fmt.Sprintf("the following rules have a number of logical errors: %s\n", warningStr)
+		msgWarning = fmt.Sprintf("the following rules have a number of logical errors: %s\n", warningStr.String())
 	}
 
 	// проверка наличия правил Pass или Passany

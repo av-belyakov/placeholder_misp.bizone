@@ -76,38 +76,7 @@ func (r *ApplicationRouter) Start(ctx context.Context) error {
 				}
 
 			case msg := <-chFromKafka:
-				switch msg.SubjectType {
-				case "alerts":
-					go func() {
-						if ctx.Err() != nil {
-							return
-						}
-
-						chanDecoder, err := decoderjsondocuments.JsonDecoder(ctx, msg.Data)
-						if err != nil {
-							logger.Send("error", supportingfunctions.CustomError(fmt.Errorf("decoder a document type alert - %w", err)).Error())
-						}
-
-						id, verifedBiZoneAlert, listRawFields, err := documentgenerator.GeneratingVerifiedDocumentFromAlerts(chanDecoder)
-						if err != nil {
-							logger.Send("error", supportingfunctions.CustomError(fmt.Errorf("generating a document of type irp bizone alert - %w", err)).Error())
-						}
-
-						logger.Send("info", fmt.Sprintf("an 'ALERT' document has been generated, and the document has been transferred to the database (uuid document '%s')", id))
-
-						if len(listRawFields) > 0 {
-							logger.Send("alert_raw_fields", supportingfunctions.JoinRawFieldsToString(listRawFields, "id", id))
-						}
-
-						// передача объекта в модуль взаимодействия с базой данных для дальнейшей загрузки данных в базу
-						chToDB <- databasestorageapi.SettingsChanInput{
-							Section: "handling bizone alerts",
-							Command: "add alerts",
-							Data:    verifedBiZoneAlert,
-						}
-					}()
-
-				case "incidents":
+				if msg.SubjectType != "incidents" {
 					data, err := handlers.UnmarshalIncidentDocument(msg.Data)
 					if err != nil {
 						logger.Send("error", fmt.Sprintf("unpacking a json incident document - %s", err.Error()))

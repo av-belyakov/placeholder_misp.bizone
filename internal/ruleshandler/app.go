@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"path/filepath"
 
-	"github.com/mitchellh/mapstructure"
 	"github.com/spf13/viper"
 
 	"github.com/av-belyakov/placeholder_misp.bizone/internal/supportingfunctions"
@@ -32,9 +31,7 @@ func NewListRule(rootDir, workDir, fileName string) (*ListRule, []string, error)
 		return &lr, []string{}, supportingfunctions.CustomError(fmt.Errorf("the 'RULES' property is missing in the file '%s'", fileName))
 	}
 
-	err = viper.GetViper().Unmarshal(&lr, func(dc *mapstructure.DecoderConfig) {
-		dc.Squash = true
-	})
+	err = viper.GetViper().Unmarshal(&lr)
 	if err != nil {
 		return &lr, []string{}, supportingfunctions.CustomError(err)
 	}
