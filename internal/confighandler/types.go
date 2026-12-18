@@ -40,8 +40,7 @@ type CfgOrganization struct {
 
 // CfgYamlRulesProcMsgForMisp настройки правил обработки сообщений для MISP (секция RULES_PROC_MSG_FOR_MISP)
 type CfgRulesProcMsgForMisp struct {
-	Directory string `validate:"required" yaml:"directory"`
-	File      string `validate:"required" yaml:"file"`
+	PathFileRules string `validate:"required" yaml:"path_file_rules"`
 }
 
 // CfgSqlite3 настройки файловой БД SQLite3 (секция SQLITE3)

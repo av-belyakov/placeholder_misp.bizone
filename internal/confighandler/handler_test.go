@@ -37,8 +37,7 @@ const specialConfigYml = `
 COMMONINFO:
   regional_object: regional-object-from-file
 RULES_PROC_MSG_FOR_MISP:
-  directory: rules
-  file: mispmsgrule.yml
+  path_file_rules: /rules/mispmsgrule.yml
 SQLITE3:
   path_file_db: /var/lib/phmbz/sqlite3.db
 IRP:
@@ -57,6 +56,9 @@ KAFKA:
   port: 9092
   cache_ttl: 3600
   sasl_mechanism: ANONYMOUS
+TEMPORARYSTORAGE:
+  storage_object_ttl: 100
+  storage_delay_to_send_object: 5
 DATABASEWRITELOG:
   host: db.example.local
   port: 5432
@@ -108,8 +110,7 @@ func TestNewSuccess(t *testing.T) {
 
 	// переменные окружения для проверки переопределения значений из конфигурационных файлов
 	t.Setenv("GO_PHMBZ_REGIONALOBJECT", "regional-object-from-env")
-	t.Setenv("GO_PHMBZ_RULES_DIR", "rules-dir-from-env")
-	t.Setenv("GO_PHMBZ_RULES_FILE", "rules-file-from-env")
+	t.Setenv("GO_PHMBZ_RULES_PATHTOFILE", "/rules-dir-from-env/rules-file-from-env")
 	t.Setenv("GO_PHMBZ_IRPPORT", "8443")
 	t.Setenv("GO_PHMBZ_NPORT", "4223")
 	t.Setenv("GO_PHMBZ_MPORT", "8080")
@@ -149,11 +150,12 @@ func TestNewSuccess(t *testing.T) {
 	assert.Equal(t, "test-user", cfg.WriteLogDb.User)
 	assert.True(t, cfg.ServiceMonitor.Enable)
 	assert.Equal(t, 6565, cfg.ServiceMonitor.Port)
+	assert.Equal(t, 100, cfg.TemporaryStorage.StorageObjectTTL)
+	assert.Equal(t, 5, cfg.TemporaryStorage.StorageDelayToSendObject)
 
 	// значения, полученные из переменных окружения
 	assert.Equal(t, "regional-object-from-env", cfg.CommonInfo.RegionalObject)
-	assert.Equal(t, "rules-dir-from-env", cfg.RulesProcMsgForMisp.Directory)
-	assert.Equal(t, "rules-file-from-env", cfg.RulesProcMsgForMisp.File)
+	assert.Equal(t, "/rules-dir-from-env/rules-file-from-env", cfg.RulesProcMsgForMisp.PathFileRules)
 	assert.Equal(t, 8443, cfg.Irp.Port)
 	assert.Equal(t, "api-token-123", cfg.Irp.ApiToken)
 	assert.Equal(t, 4223, cfg.Nats.Port)

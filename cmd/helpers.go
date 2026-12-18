@@ -5,6 +5,7 @@ import (
 	"log"
 	"maps"
 	"os"
+	"path"
 	"strings"
 
 	"github.com/av-belyakov/placeholder_misp.bizone/constants"
@@ -21,7 +22,7 @@ func getInformationMessage(cfg confighandler.Config) string {
 
 	var profiling, metrics string
 	appStatus := fmt.Sprintf("%vproduction%v", constants.Ansi_Bright_Blue, constants.Ansi_Reset)
-	envValue, ok := os.LookupEnv("GO_PHDOCBASEDBBZ_MAIN")
+	envValue, ok := os.LookupEnv("GO_PHMBZ_MAIN")
 	if ok && (envValue == "development" || envValue == "test") {
 		appStatus = fmt.Sprintf("%v%s", constants.Ansi_Bright_Red, envValue)
 	}
@@ -34,8 +35,8 @@ func getInformationMessage(cfg confighandler.Config) string {
 		topics = append(topics, v)
 	}
 
-	subscriptions := make([]string, 0, len(cfg.GetNATS().Subscriptions))
-	iterator = maps.Values(cfg.GetNATS().Subscriptions)
+	subscriptions := make([]string, 0, len(cfg.Get().Nats.Subscriptions))
+	iterator = maps.Values(cfg.Get().Nats.Subscriptions)
 	for v := range iterator {
 		subscriptions = append(subscriptions, v)
 	}
@@ -72,7 +73,29 @@ func getInformationMessage(cfg confighandler.Config) string {
 		constants.Ansi_Reset,
 	)
 	fmt.Printf(
-		"%vConnect to Kafka with address %v%s:%d%v%v, topics: %v%s%v\n",
+		"%vIRP module, address %v%s:%d%v\n",
+		constants.Ansi_Bright_Green,
+		constants.Ansi_Dark_Gray,
+		cfg.GetIrp().Host,
+		cfg.GetIrp().Port,
+		constants.Ansi_Reset,
+	)
+	fmt.Printf(
+		"%vRules for incident handling %v%s%v\n",
+		constants.Ansi_Bright_Green,
+		constants.Ansi_Dark_Gray,
+		path.Join(cfg.GetRulesProcMsgForMisp().Directory, cfg.GetRulesProcMsgForMisp().File),
+		constants.Ansi_Reset,
+	)
+	fmt.Printf(
+		"%vFile Sqlite3 %v%s%v\n",
+		constants.Ansi_Bright_Green,
+		constants.Ansi_Dark_Gray,
+		path.Join(cfg.GetRulesProcMsgForMisp().Directory, cfg.GetRulesProcMsgForMisp().File),
+		constants.Ansi_Reset,
+	)
+	fmt.Printf(
+		"%vKafka module, address %v%s:%d%v%v, topics: %v%s%v\n",
 		constants.Ansi_Bright_Green,
 		constants.Ansi_Dark_Gray,
 		cfg.GetKafka().Host,
@@ -84,23 +107,15 @@ func getInformationMessage(cfg confighandler.Config) string {
 		constants.Ansi_Reset,
 	)
 	fmt.Printf(
-		"%vConnect to NATS with address %v%s:%d%v%v, subscriptions: %v%s%v\n",
+		"%vNATS module, address %v%s:%d%v%v, subscriptions: %v%s%v\n",
 		constants.Ansi_Bright_Green,
 		constants.Ansi_Dark_Gray,
-		cfg.GetNATS().Host,
-		cfg.GetNATS().Port,
+		cfg.Get().Nats.Host,
+		cfg.Get().Nats.Port,
 		constants.Ansi_Reset,
 		constants.Ansi_Bright_Green,
 		constants.Ansi_Dark_Gray,
 		strings.Join(subscriptions, ", "),
-		constants.Ansi_Reset,
-	)
-	fmt.Printf(
-		"%vConnect to Database with address %v%s:%d%v\n",
-		constants.Ansi_Bright_Green,
-		constants.Ansi_Dark_Gray,
-		cfg.StorageDB.Host,
-		cfg.StorageDB.Port,
 		constants.Ansi_Reset,
 	)
 	fmt.Printf(

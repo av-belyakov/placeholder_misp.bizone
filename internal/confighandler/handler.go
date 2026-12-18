@@ -29,9 +29,8 @@ func New(rootDir string) (*Config, error) {
 			// региональный объект
 			"GO_PHMBZ_REGIONALOBJECT": "",
 
-			// правила
-			"GO_PHMBZ_RULES_DIR":  "",
-			"GO_PHMBZ_RULES_FILE": "",
+			// правила обработки инцидентов
+			"GO_PHMBZ_RULES_PATHTOFILE": "",
 
 			// подключение к MISP
 			"GO_PHMBZ_MHOST":     "",
@@ -122,11 +121,8 @@ func New(rootDir string) (*Config, error) {
 		}
 
 		// правила обработки сообщений для MISP
-		if viper.IsSet("RULES_PROC_MSG_FOR_MISP.directory") {
-			cfg.RulesProcMsgForMisp.Directory = viper.GetString("RULES_PROC_MSG_FOR_MISP.directory")
-		}
-		if viper.IsSet("RULES_PROC_MSG_FOR_MISP.file") {
-			cfg.RulesProcMsgForMisp.File = viper.GetString("RULES_PROC_MSG_FOR_MISP.file")
+		if viper.IsSet("RULES_PROC_MSG_FOR_MISP.path_file_rules") {
+			cfg.RulesProcMsgForMisp.PathFileRules = viper.GetString("RULES_PROC_MSG_FOR_MISP.path_file_rules")
 		}
 
 		// файловая БД SQLite3
@@ -314,11 +310,8 @@ func New(rootDir string) (*Config, error) {
 	}
 
 	// расположение правил
-	if envList["GO_PHMBZ_RULES_DIR"] != "" {
-		cfg.RulesProcMsgForMisp.Directory = envList["GO_PHMBZ_RULES_DIR"]
-	}
-	if envList["GO_PHMBZ_RULES_FILE"] != "" {
-		cfg.RulesProcMsgForMisp.File = envList["GO_PHMBZ_RULES_FILE"]
+	if envList["GO_PHMBZ_RULES_PATHTOFILE"] != "" {
+		cfg.RulesProcMsgForMisp.PathFileRules = envList["GO_PHMBZ_RULES_PATHTOFILE"]
 	}
 
 	// подключение к IRP

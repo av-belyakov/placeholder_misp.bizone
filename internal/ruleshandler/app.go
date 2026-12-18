@@ -11,7 +11,7 @@ import (
 )
 
 // NewListRule создает новый список правил
-func NewListRule(rootDir, workDir, fileName string) (*ListRule, []string, error) {
+func NewListRule(rootDir, pathFileRules string) (*ListRule, []string, error) {
 	lr := ListRule{}
 
 	rootPath, err := supportingfunctions.GetPathRoot(rootDir)
@@ -19,7 +19,7 @@ func NewListRule(rootDir, workDir, fileName string) (*ListRule, []string, error)
 		return &lr, []string{}, supportingfunctions.CustomError(err)
 	}
 
-	viper.SetConfigFile(filepath.Join(rootPath, workDir, fileName))
+	viper.SetConfigFile(filepath.Join(rootPath, pathFileRules))
 	viper.SetConfigType("yml")
 
 	err = viper.ReadInConfig()
@@ -28,7 +28,7 @@ func NewListRule(rootDir, workDir, fileName string) (*ListRule, []string, error)
 	}
 
 	if ok := viper.IsSet("RULES"); !ok {
-		return &lr, []string{}, supportingfunctions.CustomError(fmt.Errorf("the 'RULES' property is missing in the file '%s'", fileName))
+		return &lr, []string{}, supportingfunctions.CustomError(fmt.Errorf("the 'RULES' property is missing in the file '%s'", pathFileRules))
 	}
 
 	err = viper.GetViper().Unmarshal(&lr)

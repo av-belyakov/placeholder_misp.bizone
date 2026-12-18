@@ -73,36 +73,20 @@ func (c *CfgCommonInfo) GetRegionalObject() string {
 	return c.RegionalObject
 }
 
-// SetDirectory путь к директории с правилами обработки сообщений
-func (r *CfgRulesProcMsgForMisp) SetDirectory(v string) error {
+// SetPathFileRules путь к файлу с правилами обработки сообщений
+func (r *CfgRulesProcMsgForMisp) SetPathFileRules(v string) error {
 	if v == "" {
-		return errors.New("the value 'Directory' must not be empty")
+		return errors.New("the value 'path_file_rules' must not be empty")
 	}
 
-	r.Directory = v
+	r.PathFileRules = v
 
 	return nil
 }
 
-// GetDirectory путь к директории с правилами обработки сообщений
-func (r *CfgRulesProcMsgForMisp) GetDirectory() string {
-	return r.Directory
-}
-
-// SetFile имя файла с правилами обработки сообщений
-func (r *CfgRulesProcMsgForMisp) SetFile(v string) error {
-	if v == "" {
-		return errors.New("the value 'File' must not be empty")
-	}
-
-	r.File = v
-
-	return nil
-}
-
-// GetFile имя файла с правилами обработки сообщений
-func (r *CfgRulesProcMsgForMisp) GetFile() string {
-	return r.File
+// GetPathFileRules путь к файлу с правилами обработки сообщений
+func (r *CfgRulesProcMsgForMisp) GetPathFileRules() string {
+	return r.PathFileRules
 }
 
 // SetPathFileDb путь к файлу БД SQLite3

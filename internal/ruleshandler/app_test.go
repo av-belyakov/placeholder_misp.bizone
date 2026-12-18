@@ -105,7 +105,7 @@ func TestNewListRuleSuccess(t *testing.T) {
 	rootPath := setupTestRoot(t)
 	writeRulesFile(t, rootPath, testFileName, fullRulesYml)
 
-	lr, warnings, err := ruleshandler.NewListRule(testRootDirName, testWorkDir, testFileName)
+	lr, warnings, err := ruleshandler.NewListRule(testRootDirName, filepath.Join(testWorkDir, testFileName))
 	require.NoError(t, err)
 	require.NotNil(t, lr)
 
@@ -154,7 +154,7 @@ func TestNewListRuleWarnings(t *testing.T) {
 	rootPath := setupTestRoot(t)
 	writeRulesFile(t, rootPath, testFileName, invalidRulesYml)
 
-	lr, warnings, err := ruleshandler.NewListRule(testRootDirName, testWorkDir, testFileName)
+	lr, warnings, err := ruleshandler.NewListRule(testRootDirName, filepath.Join(testWorkDir, testFileName))
 	require.NoError(t, err)
 	require.NotNil(t, lr)
 
@@ -178,7 +178,7 @@ func TestNewListRuleNoPassRules(t *testing.T) {
 	rootPath := setupTestRoot(t)
 	writeRulesFile(t, rootPath, testFileName, noPassRulesYml)
 
-	lr, warnings, err := ruleshandler.NewListRule(testRootDirName, testWorkDir, testFileName)
+	lr, warnings, err := ruleshandler.NewListRule(testRootDirName, filepath.Join(testWorkDir, testFileName))
 	require.NoError(t, err)
 	require.NotNil(t, lr)
 
@@ -195,7 +195,7 @@ func TestNewListRuleNoPassRules(t *testing.T) {
 // TestNewListRuleGetPathRootError проверяет случай, когда корень проекта
 // невозможно определить по рабочему каталогу (rootDir не является его подстрокой).
 func TestNewListRuleGetPathRootError(t *testing.T) {
-	lr, warnings, err := ruleshandler.NewListRule("directory-not-present-in-path-0a9b8c7d", testWorkDir, testFileName)
+	lr, warnings, err := ruleshandler.NewListRule("directory-not-present-in-path-0a9b8c7d", filepath.Join(testWorkDir, testFileName))
 	require.Error(t, err)
 	assert.ErrorContains(t, err, "it is impossible to get a prefix")
 
@@ -209,7 +209,7 @@ func TestNewListRuleGetPathRootError(t *testing.T) {
 func TestNewListRuleFileNotFound(t *testing.T) {
 	setupTestRoot(t)
 
-	lr, warnings, err := ruleshandler.NewListRule(testRootDirName, testWorkDir, "not-found-file.yml")
+	lr, warnings, err := ruleshandler.NewListRule(testRootDirName, filepath.Join(testWorkDir, "not-found-file.yml"))
 	require.Error(t, err)
 	assert.ErrorContains(t, err, "no such file or directory")
 
@@ -227,7 +227,7 @@ COMMONINFO:
   some: value
 `)
 
-	lr, warnings, err := ruleshandler.NewListRule(testRootDirName, testWorkDir, testFileName)
+	lr, warnings, err := ruleshandler.NewListRule(testRootDirName, filepath.Join(testWorkDir, testFileName))
 	require.Error(t, err)
 	assert.ErrorContains(t, err, "the 'RULES' property is missing")
 
@@ -245,7 +245,7 @@ func TestNewListRuleUnmarshalError(t *testing.T) {
 RULES: "not-a-map"
 `)
 
-	lr, warnings, err := ruleshandler.NewListRule(testRootDirName, testWorkDir, testFileName)
+	lr, warnings, err := ruleshandler.NewListRule(testRootDirName, filepath.Join(testWorkDir, testFileName))
 	require.Error(t, err)
 
 	assert.NotNil(t, lr)

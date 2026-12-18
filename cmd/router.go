@@ -106,6 +106,13 @@ func (r *ApplicationRouter) Start(ctx context.Context) error {
 						return
 					}
 
+					//
+					// Внимание! Следует обратить внимание что при обработке инцидентов применять
+					// нынешние правил из rules/mispmsgrule.yml без доработки, нельзя, так как
+					// эти правила написаны для кейсов TheHive, инцидент IRP BI.ZONE имеет совсем
+					// другую структуру
+					// 
+
 					startTime := time.Now()
 					// делаем запроос к IRP что бы получить дополнительную информации по инциденту
 					response, statusCode, err := r.diContainer.IrpConnecter().GetIncident(ctx, data.Id)

@@ -202,10 +202,7 @@ func (d *DiContainer) MispConnecter(ctx context.Context) MispConnecter {
 // RulesHandler обработчик правил
 func (d *DiContainer) Rules(ctx context.Context) RulesHandler {
 	if d.rules == nil {
-		dir := d.Configer().Get().RulesProcMsgForMisp.Directory
-		file := d.Configer().Get().RulesProcMsgForMisp.File
-
-		listRules, warnings, err := ruleshandler.NewListRule(constants.Root_Dir, dir, file)
+		listRules, warnings, err := ruleshandler.NewListRule(constants.Root_Dir, d.Configer().Get().RulesProcMsgForMisp.PathFileRules)
 		if err != nil {
 			log.Fatal("error module 'ruleshandler':", err)
 		}
