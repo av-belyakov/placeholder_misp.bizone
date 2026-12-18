@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"github.com/av-belyakov/placeholder_misp.bizone/constants"
-	"github.com/av-belyakov/placeholder_misp.bizone/internal/databasestorageapi"
 	"github.com/av-belyakov/placeholder_misp.bizone/internal/decoderjsondocuments"
 	"github.com/av-belyakov/placeholder_misp.bizone/internal/dicontainer"
 	"github.com/av-belyakov/placeholder_misp.bizone/internal/documentgenerator"
@@ -32,8 +31,6 @@ func (r *ApplicationRouter) Start(ctx context.Context) error {
 	chToNats := r.diContainer.NatsConnecter(ctx).GetChannelToModule()
 	chFromNats := r.diContainer.NatsConnecter(ctx).GetChannelFromModule()
 	chFromKafka := r.diContainer.KafkaConnecter(ctx).GetChannelFromModule()
-	chToDB := r.diContainer.DbConnecter(ctx).GetChannelToModule()
-	chFromDB := r.diContainer.DbConnecter(ctx).GetChannelFromModule()
 
 	//очередь для хранения объектов с отложенной отправкой в канал
 	storage, err := storageobjects.New(
@@ -59,19 +56,19 @@ func (r *ApplicationRouter) Start(ctx context.Context) error {
 				switch msg.SubjectType {
 				case "geoip information":
 					// передача информации о географическом местоположении ip адресов
-					chToDB <- databasestorageapi.SettingsChanInput{
-						Section: "information handling",
-						Command: "add geoip information",
-						Data:    msg.Data,
-					}
+					//chToDB <- databasestorageapi.SettingsChanInput{
+					//	Section: "information handling",
+					//	Command: "add geoip information",
+					//	Data:    msg.Data,
+					//}
 
 				case "sensor information":
 					// местоположении и принадлежности сенсоров
-					chToDB <- databasestorageapi.SettingsChanInput{
-						Section: "information handling",
-						Command: "add sensor information",
-						Data:    msg.Data,
-					}
+					//chToDB <- databasestorageapi.SettingsChanInput{
+					//	Section: "information handling",
+					//	Command: "add sensor information",
+					//	Data:    msg.Data,
+					//}
 
 				default:
 					logger.Send("error", supportingfunctions.CustomError(errors.New("undefined subscription type")).Error())

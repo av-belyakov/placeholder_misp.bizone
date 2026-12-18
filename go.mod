@@ -9,6 +9,7 @@ require (
 	github.com/av-belyakov/placeholder_doc-basedb_bi.zone v0.0.0-20261207135539-ad8bbb71be53
 	github.com/av-belyakov/simplelogger v0.0.0-20261105081438-f68c19eebf4d
 	github.com/av-belyakov/simplelogger/v2 v2.2.12
+	github.com/brianvoe/gofakeit/v7 v7.17.1
 	github.com/elastic/elastic-transport-go/v8 v8.11.0
 	github.com/elastic/go-elasticsearch/v9 v9.6.0
 	github.com/glebarez/sqlite v1.11.0

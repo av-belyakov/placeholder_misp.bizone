@@ -42,8 +42,8 @@ func (d *DiContainer) Configer() Configer {
 // SimpleLogger простое логирование с помощью стороннего пакета
 func (d *DiContainer) SimpleLogger(ctx context.Context) SimpleLogger {
 	if d.simpleLogger == nil {
-		listLog := make([]simplelogger.OptionsManager, 0, len(d.Configer().GetLogs()))
-		for _, v := range d.Configer().GetLogs() {
+		listLog := make([]simplelogger.OptionsManager, 0, len(d.Configer().Get().Logs))
+		for _, v := range d.Configer().Get().Logs {
 			listLog = append(listLog, v)
 		}
 
@@ -83,11 +83,11 @@ func (d *DiContainer) DbLogger() DbLogger {
 		}
 
 		conn, err := elasticsearchapi.New(elasticsearchapi.Settings{
-			Port:               d.Configer().GetWriteLogDb().Port,
-			Host:               d.Configer().GetWriteLogDb().Host,
-			User:               d.Configer().GetWriteLogDb().User,
-			Passwd:             d.Configer().GetWriteLogDb().Password,
-			IndexDB:            d.Configer().GetWriteLogDb().StorageNameDb,
+			Port:               d.Configer().Get().WriteLogDb.Port,
+			Host:               d.Configer().Get().WriteLogDb.Host,
+			User:               d.Configer().Get().WriteLogDb.User,
+			Passwd:             d.Configer().Get().WriteLogDb.Password,
+			IndexDB:            d.Configer().Get().WriteLogDb.StorageNameDb,
 			NameRegionalObject: nameRegionalObject,
 		})
 		if err != nil {
@@ -105,12 +105,12 @@ func (d *DiContainer) NatsConnecter(ctx context.Context) NatsConnecter {
 	if d.natsConnecter == nil {
 		api, err := natsapi.New(
 			d.Logger(ctx),
-			natsapi.WithHost(d.Configer().GetNats().Host),
-			natsapi.WithPort(d.Configer().GetNats().Port),
-			natsapi.WithCacheTTL(d.Configer().GetNats().CacheTTL),
-			natsapi.WithRequests(d.Configer().GetNats().EnrichingQueries),
-			natsapi.WithSubscriptions(d.Configer().GetNats().Subscriptions),
-			natsapi.WithNameRegionalObject(d.Configer().GetCommonInfo().RegionalObject),
+			natsapi.WithHost(d.Configer().Get().Nats.Host),
+			natsapi.WithPort(d.Configer().Get().Nats.Port),
+			natsapi.WithCacheTTL(d.Configer().Get().Nats.CacheTTL),
+			natsapi.WithRequests(d.Configer().Get().Nats.EnrichingQueries),
+			natsapi.WithSubscriptions(d.Configer().Get().Nats.Subscriptions),
+			natsapi.WithNameRegionalObject(d.Configer().Get().CommonInfo.RegionalObject),
 		)
 		if err != nil {
 			log.Fatal("initialization module 'natsapi' ", err)
@@ -131,20 +131,20 @@ func (d *DiContainer) KafkaConnecter(ctx context.Context) KafkaConnecter {
 	if d.kafkaConnecter == nil {
 		api, err := kafkaapi.New(
 			d.Logger(ctx),
-			kafkaapi.WithHost(d.Configer().GetKafka().Host),
-			kafkaapi.WithPort(d.Configer().GetKafka().Port),
-			kafkaapi.WithCacheTTL(d.Configer().GetKafka().CacheTTL),
-			kafkaapi.WithClientId(d.Configer().GetKafka().ClientId),
-			kafkaapi.WithGroupId(d.Configer().GetKafka().GroupId),
-			kafkaapi.WithSASLMechanism(d.Configer().GetKafka().SASLMechanism),
-			kafkaapi.WithSSLUserName(d.Configer().GetKafka().SSLUsername),
-			kafkaapi.WithSSLPassword(d.Configer().GetKafka().SSLPassword),
-			kafkaapi.WithSSLCeFile(d.Configer().GetKafka().SSLCaFile),
-			kafkaapi.WithSSLCertFile(d.Configer().GetKafka().SSLCertFile),
-			kafkaapi.WithSSLKeyFile(d.Configer().GetKafka().SSLKeyFile),
-			kafkaapi.WithSSLServerName(d.Configer().GetKafka().SSLServerName),
-			kafkaapi.WithTopicsSubscription(d.Configer().GetKafka().Topics),
-			kafkaapi.WithNameRegionalObject(d.Configer().GetCommonInfo().RegionalObject),
+			kafkaapi.WithHost(d.Configer().Get().Kafka.Host),
+			kafkaapi.WithPort(d.Configer().Get().Kafka.Port),
+			kafkaapi.WithCacheTTL(d.Configer().Get().Kafka.CacheTTL),
+			kafkaapi.WithClientId(d.Configer().Get().Kafka.ClientId),
+			kafkaapi.WithGroupId(d.Configer().Get().Kafka.GroupId),
+			kafkaapi.WithSASLMechanism(d.Configer().Get().Kafka.SASLMechanism),
+			kafkaapi.WithSSLUserName(d.Configer().Get().Kafka.SSLUsername),
+			kafkaapi.WithSSLPassword(d.Configer().Get().Kafka.SSLPassword),
+			kafkaapi.WithSSLCeFile(d.Configer().Get().Kafka.SSLCaFile),
+			kafkaapi.WithSSLCertFile(d.Configer().Get().Kafka.SSLCertFile),
+			kafkaapi.WithSSLKeyFile(d.Configer().Get().Kafka.SSLKeyFile),
+			kafkaapi.WithSSLServerName(d.Configer().Get().Kafka.SSLServerName),
+			kafkaapi.WithTopicsSubscription(d.Configer().Get().Kafka.Topics),
+			kafkaapi.WithNameRegionalObject(d.Configer().Get().CommonInfo.RegionalObject),
 		)
 		if err != nil {
 			log.Fatal("initialization module 'kafkaapi' ", err)
@@ -161,14 +161,14 @@ func (d *DiContainer) KafkaConnecter(ctx context.Context) KafkaConnecter {
 }
 
 // IRPConnecter получение доступа к IRP
-func (d *DiContainer) IrpConnecter() IRPConnecter {
+func (d *DiContainer) IrpConnecter() IrpConnecter {
 	if d.irpConnecter == nil {
 		api, err := irpapi.New(
 			d.prometheusConnecter.GetRegisterer(),
-			irpapi.WithAPIKey(d.Configer().GetIrp().ApiToken),
-			irpapi.WithHost(d.Configer().GetIrp().Host),
-			irpapi.WithPort(d.Configer().GetIrp().Port),
-			irpapi.WithConnectionTimeout(d.Configer().GetIrp().ConnectionTimeout),
+			irpapi.WithAPIKey(d.Configer().Get().Irp.ApiToken),
+			irpapi.WithHost(d.Configer().Get().Irp.Host),
+			irpapi.WithPort(d.Configer().Get().Irp.Port),
+			irpapi.WithConnectionTimeout(d.Configer().Get().Irp.ConnectionTimeout),
 		)
 		if err != nil {
 			log.Fatal("initialization module 'irpapi' ", err)
@@ -183,7 +183,7 @@ func (d *DiContainer) IrpConnecter() IRPConnecter {
 // MispConnecter подключение к MISP
 func (d *DiContainer) MispConnecter(ctx context.Context) MispConnecter {
 	if d.mispConnecter == nil {
-		apiMisp, err := mispapi.NewModuleMISP(d.Configer().Get().Misp.Host, d.Configer().Get().Auth, d.Configer().Get().Orgs, d.Logger(ctx))
+		apiMisp, err := mispapi.NewModuleMISP(d.Configer().Get().Misp.Host, d.Configer().Get().Misp.ApiToken, d.Configer().Get().Orgs, d.Logger(ctx))
 		if err != nil {
 			log.Fatalln("error initialization module 'mispapi':", err)
 		}
