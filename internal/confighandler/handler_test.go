@@ -47,6 +47,7 @@ IRP:
   connection_timeout: 5
 MISP:
   host: misp.example.local
+  port: 80
 NATS:
   host: nats.example.local
   port: 4222
@@ -111,10 +112,12 @@ func TestNewSuccess(t *testing.T) {
 	t.Setenv("GO_PHMBZ_RULES_FILE", "rules-file-from-env")
 	t.Setenv("GO_PHMBZ_IRPPORT", "8443")
 	t.Setenv("GO_PHMBZ_NPORT", "4223")
+	t.Setenv("GO_PHMBZ_MPORT", "8080")
 	t.Setenv("GO_PHMBZ_NSUBSCRIPTIONS", "sub1:topic1;sub2:topic2")
 	t.Setenv("GO_PHMBZ_NENRICHINGQUER", "q1:query1;q2:query2")
 	t.Setenv("GO_PHMBZ_KTOPICS", "incidents:test-topic")
 	t.Setenv("GO_PHMBZ_KSSLPASSWORD", "kafka-ssl-passwd")
+	t.Setenv("GO_PHMBZ_MAPITOKEN", "misp-secret")
 
 	cfg, err := confighandler.New(testRootDirName)
 	require.NoError(t, err)
@@ -154,11 +157,13 @@ func TestNewSuccess(t *testing.T) {
 	assert.Equal(t, 8443, cfg.Irp.Port)
 	assert.Equal(t, "api-token-123", cfg.Irp.ApiToken)
 	assert.Equal(t, 4223, cfg.Nats.Port)
+	assert.Equal(t, 8080, cfg.Misp.Port)
 	assert.Equal(t, map[string]string{"sub1": "topic1", "sub2": "topic2"}, cfg.Nats.Subscriptions)
 	assert.Equal(t, map[string]string{"q1": "query1", "q2": "query2"}, cfg.Nats.EnrichingQueries)
 	assert.Equal(t, map[string]string{"incidents": "test-topic"}, cfg.Kafka.Topics)
 	assert.Equal(t, "kafka-ssl-passwd", cfg.Kafka.SSLPassword)
 	assert.Equal(t, "secret-pass", cfg.WriteLogDb.Password)
+	assert.Equal(t, "misp-secret", cfg.Misp.ApiToken)
 }
 
 // TestNewDefaultProdConfig проверяет загрузку файла config_prod.yml,
@@ -170,6 +175,7 @@ func TestNewDefaultProdConfig(t *testing.T) {
 
 	t.Setenv("GO_PHMBZ_MAIN", "production")
 	t.Setenv("GO_PHMBZ_IRPAPITOKEN", "api-token-123")
+	t.Setenv("GO_PHMBZ_MAPITOKEN", "secret-misp")
 	t.Setenv("GO_PHMBZ_DBWLOGPASSWD", "secret-pass")
 
 	cfg, err := confighandler.New(testRootDirName)

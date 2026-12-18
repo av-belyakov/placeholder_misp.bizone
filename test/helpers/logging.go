@@ -1,6 +1,6 @@
 package helpers
 
-import "github.com/av-belyakov/placeholder_misp/v2/interfaces"
+import "github.com/av-belyakov/placeholder_misp.bizone/interfaces"
 
 // *** для сообщений ***
 type Message struct {

@@ -58,7 +58,9 @@ type CfgIrp struct {
 
 // CfgMisp настройки подключения к MISP (секция MISP)
 type CfgMisp struct {
-	Host string `validate:"required" yaml:"host"`
+	ApiToken string `validate:"required"`
+	Host     string `validate:"required" yaml:"host"`
+	Port     int    `validate:"required,gt=0,lte=65535" yaml:"port"`
 }
 
 // CfgNats настройки подключения к брокеру сообщений NATS (секция NATS)

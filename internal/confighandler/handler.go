@@ -34,8 +34,9 @@ func New(rootDir string) (*Config, error) {
 			"GO_PHMBZ_RULES_FILE": "",
 
 			// подключение к MISP
-			"GO_PHMBZ_HMISP": "",
-			"GO_PHMBZ_MAUTH": "",
+			"GO_PHMBZ_MHOST":     "",
+			"GO_PHMBZ_MPORT":     "",
+			"GO_PHMBZ_MAPITOKEN": "",
 
 			// подключение к IRP
 			"GO_PHMBZ_IRPHOST":     "",
@@ -147,6 +148,9 @@ func New(rootDir string) (*Config, error) {
 		// подключение к MISP
 		if viper.IsSet("MISP.host") {
 			cfg.Misp.Host = viper.GetString("MISP.host")
+		}
+		if viper.IsSet("MISP.port") {
+			cfg.Misp.Port = viper.GetInt("MISP.port")
 		}
 
 		// подключение к NATS
@@ -320,6 +324,19 @@ func New(rootDir string) (*Config, error) {
 	}
 	if envList["GO_PHMBZ_IRPAPITOKEN"] != "" {
 		cfg.Irp.ApiToken = envList["GO_PHMBZ_IRPAPITOKEN"]
+	}
+
+	// подключение к MISP
+	if envList["GO_PHMBZ_MHOST"] != "" {
+		cfg.Misp.Host = envList["GO_PHMBZ_MHOST"]
+	}
+	if envList["GO_PHMBZ_MPORT"] != "" {
+		if p, err := strconv.Atoi(envList["GO_PHMBZ_MPORT"]); err == nil {
+			cfg.Misp.Port = p
+		}
+	}
+	if envList["GO_PHMBZ_MAPITOKEN"] != "" {
+		cfg.Misp.ApiToken = envList["GO_PHMBZ_MAPITOKEN"]
 	}
 
 	// подключение к NATS

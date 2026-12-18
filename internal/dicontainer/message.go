@@ -8,11 +8,13 @@ import (
 	"github.com/av-belyakov/simplelogger/v2"
 	"github.com/prometheus/client_golang/prometheus"
 
+	"github.com/av-belyakov/placeholder_misp.bizone/constants"
 	"github.com/av-belyakov/placeholder_misp.bizone/internal/confighandler"
 	"github.com/av-belyakov/placeholder_misp.bizone/internal/elasticsearchapi"
 	"github.com/av-belyakov/placeholder_misp.bizone/internal/irpapi"
 	"github.com/av-belyakov/placeholder_misp.bizone/internal/kafkaapi"
 	"github.com/av-belyakov/placeholder_misp.bizone/internal/logginghandler"
+	"github.com/av-belyakov/placeholder_misp.bizone/internal/mispapi"
 	"github.com/av-belyakov/placeholder_misp.bizone/internal/natsapi"
 	"github.com/av-belyakov/placeholder_misp.bizone/internal/prometheusapi"
 	"github.com/av-belyakov/placeholder_misp.bizone/internal/supportingfunctions"
@@ -159,7 +161,7 @@ func (d *DiContainer) KafkaConnecter(ctx context.Context) KafkaConnecter {
 }
 
 // IRPConnecter получение доступа к IRP
-func (d *DiContainer) IRPConnecter() IRPConnecter {
+func (d *DiContainer) IrpConnecter() IRPConnecter {
 	if d.irpConnecter == nil {
 		api, err := irpapi.New(
 			d.prometheusConnecter.GetRegisterer(),
@@ -176,6 +178,49 @@ func (d *DiContainer) IRPConnecter() IRPConnecter {
 	}
 
 	return d.irpConnecter
+}
+
+// MispConnecter подключение к MISP
+func (d *DiContainer) MispConnecter(ctx context.Context) MispConnecter {
+	if d.mispConnecter == nil {
+		apiMisp, err := mispapi.NewModuleMISP(d.Configer().Get().Misp.Host, d.Configer().Get().Auth, d.Configer().Get().Orgs, d.Logger(ctx))
+		if err != nil {
+			log.Fatalln("error initialization module 'mispapi':", err)
+		}
+
+		if err = apiMisp.Start(ctx); err != nil {
+			log.Fatal("error start module 'natsapi':", err)
+		}
+
+		d.mispConnecter = apiMisp
+	}
+
+	return d.mispConnecter
+}
+
+// RulesHandler обработчик правил
+func (d *DiContainer) Rules(ctx context.Context) RulesHandler {
+	if d.rules == nil {
+		listRules, warnings, err := ruleshandler.NewListRule(constants.Root_Dir, d.Configer().GetRules().Directory, d.Configer().GetRules().File)
+		if err != nil {
+			log.Fatal("error module 'ruleshandler':", err)
+		}
+
+		// проверяем наличие правил Pass или Passany которые являются обязательными, а также отсутсвие
+		// логических ошибок в файле с правилами
+		msgWarning, err := ruleshandler.CheckListRule(listRules, warnings)
+		if err != nil {
+			log.Fatal("error module 'ruleshandler':", err)
+		}
+
+		if msgWarning != "" {
+			d.SimpleLogger(ctx).Write("warning", msgWarning)
+		}
+
+		d.rules = listRules
+	}
+
+	return d.rules
 }
 
 // PrometheusConnecter инициализация модуля взаимодействия с Prometheus

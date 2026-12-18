@@ -9,6 +9,7 @@ import (
 	"github.com/av-belyakov/placeholder_misp.bizone/interfaces"
 	"github.com/av-belyakov/placeholder_misp.bizone/internal/confighandler"
 	"github.com/av-belyakov/placeholder_misp.bizone/internal/kafkaapi"
+	"github.com/av-belyakov/placeholder_misp.bizone/internal/mispapi"
 	"github.com/av-belyakov/placeholder_misp.bizone/internal/natsapi"
 )
 
@@ -27,13 +28,14 @@ type SimpleLogger interface {
 
 type Configer interface {
 	Get() confighandler.Config
-	GetCommonInfo() confighandler.CfgCommonInfo
-	GetLogs() []*confighandler.CfgLogSet
-	GetIrp() confighandler.CfgIrp
-	GetNats() confighandler.CfgNats
-	GetKafka() confighandler.CfgKafka
-	GetSqlite3() confighandler.CfgSqlite3
-	GetWriteLogDb() confighandler.CfgWriteLogDb
+	/*	GetCommonInfo() confighandler.CfgCommonInfo
+		GetLogs() []*confighandler.CfgLogSet
+		GetIrp() confighandler.CfgIrp
+		GetNats() confighandler.CfgNats
+		GetMisp() confighandler.CfgMisp
+		GetKafka() confighandler.CfgKafka
+		GetSqlite3() confighandler.CfgSqlite3
+		GetWriteLogDb() confighandler.CfgWriteLogDb*/
 	GetServiceMonitor() confighandler.CfgServiceMonitor
 }
 
@@ -47,15 +49,22 @@ type KafkaConnecter interface {
 	GetChannelToModule() chan<- kafkaapi.SettingsChanInput
 }
 
-type DbLogger interface {
-	Write(msgType, msg string) error
+type MispConnecter interface {
+	GetReceptionChannel() <-chan mispapi.OutputSetting
+	GetInputChannel() <-chan mispapi.InputSettings
+	SendDataOutput(data mispapi.OutputSetting)
+	SendDataInput(data mispapi.InputSettings)
 }
 
-type IRPConnecter interface {
+type IrpConnecter interface {
 	GetIncident(ctx context.Context, incidentId string) ([]byte, int, error)
 }
 
 type PrometheusConnecter interface {
 	GetRegistry() *prometheus.Registry
 	GetRegisterer() prometheus.Registerer
+}
+
+type DbLogger interface {
+	Write(msgType, msg string) error
 }

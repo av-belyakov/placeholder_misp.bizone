@@ -11,6 +11,7 @@ IRP:
   connection_timeout: 5
 MISP:
   host: misp-center.cloud.gcm
+  port: 80
 NATS:
   host: nats.cloud.gcm
   port: 4222

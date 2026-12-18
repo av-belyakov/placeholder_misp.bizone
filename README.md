@@ -54,8 +54,9 @@ export GO_PHMBZ_REGIONALOBJECT=gcm
 
 #### Переменные окружения отвечающие за подключение к MISP
 
-**GO_PHMBZ_HMISP** - ip или доменное имя;
-**GO_PHMBZ_MAUTH** - токен авторизации.
+**GO_PHMBZ_MHOST** - ip или доменное имя;
+**GO_PHMBZ_MPORT** - сетевой порт;
+**GO_PHMBZ_MAPITOKEN** - токен авторизации.
 
 #### Переменные окружения отвечающие за подключение к NATS
 
