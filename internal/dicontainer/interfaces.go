@@ -11,6 +11,7 @@ import (
 	"github.com/av-belyakov/placeholder_misp.bizone/internal/kafkaapi"
 	"github.com/av-belyakov/placeholder_misp.bizone/internal/mispapi"
 	"github.com/av-belyakov/placeholder_misp.bizone/internal/natsapi"
+	"github.com/av-belyakov/placeholder_misp.bizone/internal/ruleshandler"
 )
 
 type Logger interface {
@@ -28,14 +29,6 @@ type SimpleLogger interface {
 
 type Configer interface {
 	Get() confighandler.Config
-	/*	GetCommonInfo() confighandler.CfgCommonInfo
-		GetLogs() []*confighandler.CfgLogSet
-		GetIrp() confighandler.CfgIrp
-		GetNats() confighandler.CfgNats
-		GetMisp() confighandler.CfgMisp
-		GetKafka() confighandler.CfgKafka
-		GetSqlite3() confighandler.CfgSqlite3
-		GetWriteLogDb() confighandler.CfgWriteLogDb*/
 	GetServiceMonitor() confighandler.CfgServiceMonitor
 }
 
@@ -63,6 +56,17 @@ type IrpConnecter interface {
 type PrometheusConnecter interface {
 	GetRegistry() *prometheus.Registry
 	GetRegisterer() prometheus.Registerer
+}
+
+type RulesHandler interface {
+	GetRulePass() []ruleshandler.PassListAnd
+	GetRuleExclude() []ruleshandler.ExcludeListAnd
+	GetRulePassany() bool
+	PassRuleHandler(string, any)
+	ReplacementRuleHandler(string, string, any) (any, int, error)
+	ExcludeRuleHandler(string, any) ([2]int, bool)
+	SomePassRuleIsTrue() bool
+	CleanStatementExpressionRulePass()
 }
 
 type DbLogger interface {

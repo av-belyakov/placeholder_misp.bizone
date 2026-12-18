@@ -16,6 +16,7 @@ type Config struct {
 	Sqlite3             CfgSqlite3             `yaml:"SQLITE3"`
 	WriteLogDb          CfgWriteLogDb          `yaml:"DATABASEWRITELOG"`
 	ServiceMonitor      CfgServiceMonitor      `yaml:"SERVICEMONITOR"`
+	TemporaryStorage    CfgTemporaryStorage    `yaml:"TEMPORARYSTORAGE"`
 }
 
 // CfgCommonInfo общие сведения (секция COMMONINFO)
@@ -105,6 +106,11 @@ type CfgServiceMonitor struct {
 	Host   string                  `yaml:"host"`
 	Port   int                     `validate:"gt=0,lte=65535" yaml:"port"`
 	Enable bool                    `yaml:"enable"`
+}
+
+type CfgTemporaryStorage struct {
+	StorageObjectTTL         int `validate:"gte=10,lte=43200" yaml:"storage_object_ttl"`
+	StorageDelayToSendObject int `validate:"gte=1,lte=600" yaml:"storage_delay_to_send_object"`
 }
 
 // CfgServiceMonitorLables метки сервисного монитора

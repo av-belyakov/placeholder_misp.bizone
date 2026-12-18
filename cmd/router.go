@@ -36,7 +36,7 @@ func (r *ApplicationRouter) Start(ctx context.Context) error {
 	storage, err := storageobjects.New(
 		storageobjects.WithChannelSize[any](4),
 		storageobjects.WithTimeTick[any](1),
-		storageobjects.WithTimeToLive[any](r.diContainer.Configer().GetTemporaryStorage().StorageObjectTTL),
+		storageobjects.WithTimeToLive[any](r.diContainer.Configer().Get().TemporaryStorage.StorageObjectTTL),
 	)
 	if err != nil {
 		return supportingfunctions.CustomError(err)
@@ -76,7 +76,9 @@ func (r *ApplicationRouter) Start(ctx context.Context) error {
 				}
 
 			case msg := <-chFromKafka:
-				if msg.SubjectType != "incidents" {
+				// сохранение информации по инцидентам во временом буфере
+				// нужна небольшая задержка что бы объеденить несколько инцидентов с одним и темже id в один, а затем его обработать
+				if msg.SubjectType == "incidents" {
 					data, err := handlers.UnmarshalIncidentDocument(msg.Data)
 					if err != nil {
 						logger.Send("error", fmt.Sprintf("unpacking a json incident document - %s", err.Error()))
@@ -87,7 +89,7 @@ func (r *ApplicationRouter) Start(ctx context.Context) error {
 					// сохраняем объект для отложеного выполнения
 					// ожидание истечения времени из параметра storageObject[n].timeSending
 					storage.AddObject(
-						r.diContainer.Configer().GetTemporaryStorage().StorageDelayToSendObject,
+						r.diContainer.Configer().Get().TemporaryStorage.StorageDelayToSendObject,
 						storageobjects.StorageObjectDataSettings[any]{
 							Id:         data.Data.Id,
 							ObjectType: data.Type,
@@ -96,9 +98,9 @@ func (r *ApplicationRouter) Start(ctx context.Context) error {
 				}
 
 			case data := <-storage.GetObjects():
-				// пока не буду разделять инциденты по их типам data.Type:
-				// soar.core.incident.created.v1
-				// case "soar.core.incident.changed.v1":
+				// обработка инцидента получаемого из кеша, если не использовать кеш и временную задержку
+				// то придётся на каждое событие получаемое через Kafka дёргать IRP, события могут приходить
+				// более чем 1 за сек., в том числе из=за буфера Kafka, будет большая нагрузка на IRP
 				go func() {
 					if ctx.Err() != nil {
 						return
@@ -106,7 +108,7 @@ func (r *ApplicationRouter) Start(ctx context.Context) error {
 
 					startTime := time.Now()
 					// делаем запроос к IRP что бы получить дополнительную информации по инциденту
-					response, statusCode, err := r.diContainer.IRPConnecter().GetIncident(ctx, data.Id)
+					response, statusCode, err := r.diContainer.IrpConnecter().GetIncident(ctx, data.Id)
 					if err != nil {
 						logger.Send("error", fmt.Sprintf("incident request id '%s' from the IRP - %s", data.Id, err.Error()))
 
@@ -126,6 +128,13 @@ func (r *ApplicationRouter) Start(ctx context.Context) error {
 						logger.Send("error", supportingfunctions.CustomError(fmt.Errorf("decoder a document type incident - %w", err)).Error())
 					}
 
+					/**
+					
+						тут надо сделать генерацию объектов MISP и передачу их модулю miasapi для дальнейшей обработки
+					
+					*/
+
+					/*
 					// генерируем проверенную структуру
 					_, verifiedBiZoneIncident, listRawFields, err := documentgenerator.GeneratingVerifiedDocumentFromIncident(chanDecoder)
 					if err != nil {
@@ -136,7 +145,7 @@ func (r *ApplicationRouter) Start(ctx context.Context) error {
 
 					if len(listRawFields) > 0 {
 						logger.Send("incident_raw_fields", supportingfunctions.JoinRawFieldsToString(listRawFields, "incident key (id)", data.Id))
-					}
+					}			
 
 					// передача объекта в модуль взаимодействия с базой данных для дальнейшей загрузки данных в базу
 					chToDB <- databasestorageapi.SettingsChanInput{
@@ -144,9 +153,16 @@ func (r *ApplicationRouter) Start(ctx context.Context) error {
 						Command: "add incident",
 						Data:    verifiedBiZoneIncident,
 					}
+					*/
 				}()
 
-			case msg := <-chFromDB:
+			/**
+			
+				здесь нужен прием данных от модуля mispapi что бы дальше передать теги в IRP
+
+			*/
+
+			/*case msg := <-chFromDB:
 				// пересылаются запросы на установку тега в TheHive, geoip информации
 				// информации о место располажения и принадлежности сенсоров
 				chToNats <- natsapi.SettingsChanInput{
@@ -154,7 +170,7 @@ func (r *ApplicationRouter) Start(ctx context.Context) error {
 					RootId:  msg.Id,
 					Data:    msg.Data,
 				}
-			}
+			}*/
 		}
 	}()
 

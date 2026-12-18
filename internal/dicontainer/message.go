@@ -17,6 +17,7 @@ import (
 	"github.com/av-belyakov/placeholder_misp.bizone/internal/mispapi"
 	"github.com/av-belyakov/placeholder_misp.bizone/internal/natsapi"
 	"github.com/av-belyakov/placeholder_misp.bizone/internal/prometheusapi"
+	"github.com/av-belyakov/placeholder_misp.bizone/internal/ruleshandler"
 	"github.com/av-belyakov/placeholder_misp.bizone/internal/supportingfunctions"
 )
 
@@ -201,7 +202,10 @@ func (d *DiContainer) MispConnecter(ctx context.Context) MispConnecter {
 // RulesHandler обработчик правил
 func (d *DiContainer) Rules(ctx context.Context) RulesHandler {
 	if d.rules == nil {
-		listRules, warnings, err := ruleshandler.NewListRule(constants.Root_Dir, d.Configer().GetRules().Directory, d.Configer().GetRules().File)
+		dir := d.Configer().Get().RulesProcMsgForMisp.Directory
+		file := d.Configer().Get().RulesProcMsgForMisp.File
+
+		listRules, warnings, err := ruleshandler.NewListRule(constants.Root_Dir, dir, file)
 		if err != nil {
 			log.Fatal("error module 'ruleshandler':", err)
 		}

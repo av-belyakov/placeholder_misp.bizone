@@ -2,11 +2,12 @@ package dicontainer
 
 // DiContainer DI контейнер
 type DiContainer struct {
+	rules        RulesHandler
 	logger       Logger
+	dbLogger     DbLogger
 	configer     Configer
 	simpleLogger SimpleLogger
 
-	dbLogger            DbLogger
 	irpConnecter        IrpConnecter
 	natsConnecter       NatsConnecter
 	mispConnecter       MispConnecter

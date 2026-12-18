@@ -225,6 +225,14 @@ func New(rootDir string) (*Config, error) {
 			cfg.WriteLogDb.StorageNameDb = viper.GetString("DATABASEWRITELOG.storage_name_db")
 		}
 
+		// настройки временного хранилища
+		if viper.IsSet("TEMPORARYSTORAGE.storage_object_ttl") {
+			cfg.TemporaryStorage.StorageObjectTTL = viper.GetInt("TEMPORARYSTORAGE.storage_object_ttl")
+		}
+		if viper.IsSet("TEMPORARYSTORAGE.storage_delay_to_send_object") {
+			cfg.TemporaryStorage.StorageDelayToSendObject = viper.GetInt("TEMPORARYSTORAGE.storage_delay_to_send_object")
+		}
+
 		// сервис монитор
 		if viper.IsSet("SERVICEMONITOR.enable") {
 			cfg.ServiceMonitor.Enable = viper.GetBool("SERVICEMONITOR.enable")

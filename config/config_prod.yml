@@ -37,6 +37,9 @@ KAFKA: # приём информации для её последующей об
   # если ssl_ca_file, ssl_cert_file и ssl_key_file пустые то будут выполнятся поппытки соединения с сервером
   # kafka без использования протокола TLS
   ssl_server_name: kafka-cluster-kafka-bootstrap # имя сервера kafka указанное в сертификате клиента
+TEMPORARYSTORAGE:
+  storage_object_ttl: 180 # время хранения объекта (сек.), после его удаление
+  storage_delay_to_send_object: 5 # задержка (сек.) после передача в канал
 DATABASEWRITELOG: # хранилище логов работы модуля
   host: datahook.cloud.gcm
   port: 9200
